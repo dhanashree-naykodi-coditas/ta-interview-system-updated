@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Phase | 1 — Project Discovery & Codebase Analysis |
-| Scope inspected | `C:\Users\dhanashree.naykodi_c\Desktop\ta-interview-system-updated` |
+| Scope inspected | the repository root (`ta-interview-system-updated`) |
 | Method | Directory listing including hidden files; file count; parent-folder listing; tool-version checks. No existing files were modified. |
 
 ## 1. Result: greenfield
