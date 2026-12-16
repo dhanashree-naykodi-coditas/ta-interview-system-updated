@@ -450,3 +450,34 @@ a.button.primary {
   color: var(--ok, #1a6b2e);
   font-weight: 600;
 }
+
+/* Dashboard (docs/modules/DASH/design.md section 4). Overrun is shown in words as well as colour. */
+.filters,
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.summary button[aria-pressed='true'] {
+  outline: 2px solid var(--brand-dark);
+}
+.overrun-count {
+  color: var(--error-text);
+  font-weight: 600;
+}
+.row-overrun {
+  background: var(--error-bg);
+}
+.flag {
+  color: var(--error-text);
+  font-weight: 600;
+}
+.status-info {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}

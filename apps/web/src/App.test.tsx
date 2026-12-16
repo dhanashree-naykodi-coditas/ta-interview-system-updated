@@ -13,6 +13,16 @@ afterEach(() => vi.unstubAllGlobals());
 const settings = () => json(200, { officeTimeZone: 'Asia/Kolkata' });
 const emptyAudit = () => json(200, { items: [], nextCursor: null });
 
+const emptyDay = {
+  date: '2027-09-01',
+  serverNow: '2027-09-01T05:00:00.000Z',
+  zone: 'Asia/Kolkata',
+  summary: { expected: 0, in: 0, out: 0, overrun: 0, cancelled: 0, rescheduled: 0 },
+  rows: [],
+  truncated: false,
+  banners: { openAlerts: [], myPushActive: true },
+};
+
 describe('the frame', () => {
   it('has a skip link, landmarks, the signed-in name, navigation that marks the current page, and no axe violations', async () => {
     installFakeApi({
@@ -39,7 +49,7 @@ describe('the frame', () => {
   it('signs out from the button and shows the sign-in screen', async () => {
     const api = installFakeApi({
       'GET /api/v1/auth/session': () => json(200, sessionView()),
-      'GET /api/v1/dashboard/day': () => json(200, {}),
+      'GET /api/v1/dashboard/day': () => json(200, emptyDay),
       'POST /api/v1/auth/logout': () => noContent(),
     });
     renderApp('/');
@@ -52,7 +62,7 @@ describe('the frame', () => {
   it('sends a signed-in person away from the sign-in page, and shows a plain message for an unknown address', async () => {
     installFakeApi({
       'GET /api/v1/auth/session': () => json(200, sessionView()),
-      'GET /api/v1/dashboard/day': () => json(200, {}),
+      'GET /api/v1/dashboard/day': () => json(200, emptyDay),
     });
     const { unmount } = renderApp('/sign-in');
     expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeTruthy();
@@ -185,7 +195,7 @@ describe('idle warning (TC-AUTH-20, WCAG 2.2.1)', () => {
           extended = true;
         return json(200, extended ? sessionView() : soon());
       },
-      'GET /api/v1/dashboard/day': () => json(200, {}),
+      'GET /api/v1/dashboard/day': () => json(200, emptyDay),
     });
     const { container } = renderApp('/');
     const dialog = await screen.findByRole('dialog', { name: 'You are about to be signed out' });
@@ -206,7 +216,7 @@ describe('idle warning (TC-AUTH-20, WCAG 2.2.1)', () => {
     let calls = 0;
     installFakeApi({
       'GET /api/v1/auth/session': () => json(200, ++calls === 1 ? soon() : sessionView()),
-      'GET /api/v1/dashboard/day': () => json(200, {}),
+      'GET /api/v1/dashboard/day': () => json(200, emptyDay),
     });
     renderApp('/');
     await screen.findByRole('dialog', { name: 'You are about to be signed out' });
@@ -218,7 +228,7 @@ describe('idle warning (TC-AUTH-20, WCAG 2.2.1)', () => {
   it('can sign out from the warning', async () => {
     installFakeApi({
       'GET /api/v1/auth/session': () => json(200, soon()),
-      'GET /api/v1/dashboard/day': () => json(200, {}),
+      'GET /api/v1/dashboard/day': () => json(200, emptyDay),
       'POST /api/v1/auth/logout': () => noContent(),
     });
     renderApp('/');
