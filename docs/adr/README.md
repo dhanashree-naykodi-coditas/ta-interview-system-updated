@@ -21,6 +21,6 @@ Status: ADR-0001 was accepted with Phase 4. ADR-0002 to ADR-0014 were accepted a
 | ADR-0011 | [Dashboard refresh by polling with ETag](ADR-0011-dashboard-refresh-by-polling.md) | 5 | Accepted | DD-03 |
 | ADR-0012 | [REST API, problem errors, idempotency, confirmable warnings](ADR-0012-api-conventions-and-idempotency.md) | 5 | Accepted | SC-6 |
 | ADR-0013 | [Logging, audit and observability](ADR-0013-logging-audit-and-observability.md) | 5 | Accepted | FR-AUD-03, NFR-OBS-01 |
-| ADR-0014 | [Host-neutral containers and one database](ADR-0014-hosting-and-deployment-model.md) | 5 and 10 | Accepted (provisional); final in Phase 10 | OQ-30 |
+| ADR-0014 | [Host-neutral containers and one database](ADR-0014-hosting-and-deployment-model.md) | 5 and 10 | Accepted (provisional; local-only until deployment, DEC-47); final in Phase 10 | OQ-30 |
 
 Update this list in the same change that adds or removes an ADR.

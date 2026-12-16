@@ -58,6 +58,9 @@
 | DEC-44 | G4 D-6, D-7 | TypeScript 6.0.3 and the proposed test tools approved | Decided 2026-12-16: TypeScript pinned to 6.0.3 (RV-G4-12). ZAP baseline or equivalent, k6 or autocannon, and gitleaks or equivalent are approved as free tools; the CI host may change the exact choice. |
 | DEC-45 | G4 D-8 | No iPhone or iPad users | Decided 2026-12-16: no TA member uses an iPhone or iPad. iOS is documented as unsupported for alerts; UAT does not include an iOS device. The web app manifest in T-NOT-09 stays (it is small and harmless) but is not a release requirement. |
 | DEC-46 | OQ-30, OQ-34, OQ-40, G4 D-5 | Hosting, CI host and backup targets decided before milestone M3 | Decided 2026-12-16: you will answer before M3 starts; development and CI do not wait. Until then the design stays host-neutral and my suggestions (containers, GitHub Actions if the code is on GitHub) are proposals only. |
+| DEC-47 | OQ-30 | Run locally only for now; hosting later | Decided 2026-12-16: the application runs only on your machine. No cloud hosting or production deployment yet. The design stays host-neutral (ADR-0014); hosting is decided before any deployment. |
+| DEC-48 | OQ-40 | GitHub for version control; no CI/CD yet | Decided 2026-12-16: the code will be pushed to GitHub when you are ready; no CI host now. GitHub Actions can be added later; `npm run ci` stays the single entry point so a workflow is one step that runs it. |
+| DEC-49 | OQ-34 | Local development; no production backup targets yet | Decided 2026-12-16: no production backup infrastructure and no formal RPO or RTO for now. A simple local backup is documented in [../devops/local-backup.md](../devops/local-backup.md). Production backup and recovery targets are finalised before deployment. DEC-41's RPO 24 h and RTO 4 h stay as proposals for then. Audit tamper evidence stays out of release 1. |
 
 ### Consequences you should confirm
 
@@ -80,9 +83,9 @@ No G1 question is open. These are needed at later gates; none blocks requirement
 | OQ-25 legal review of photo storage | before G4 |
 | OQ-05 expected volumes; OQ-29 performance/availability targets; OQ-34 backup and audit-integrity targets | deferred at G2: my proposals stand; confirm before G4 |
 | OQ-24 alert latency (60 s proposal stands) | deferred at G2: confirm before G4 |
-| OQ-30 hosting | before Phase 10 (the design is host-neutral, ADR-0014) |
+| OQ-30 hosting | **Deferred by DEC-47**: local only now; decide before any deployment (design is host-neutral, ADR-0014) |
 | OQ-27 erasure request handling; OQ-28 who may see photos | G2 to G4 |
-| OQ-40 Git host and CI (local Git is initialised) | deferred at G2: before G3 |
+| OQ-40 Git host and CI | **Answered by DEC-48**: GitHub, no CI yet; add GitHub Actions when pushed |
 
 ## A. Scope and data
 

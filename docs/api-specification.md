@@ -122,11 +122,12 @@ Owner = module that implements it. All endpoints except those marked *public* ne
 | Method and path | Owner | Purpose |
 |---|---|---|
 | `GET /check-in/search?q=&date=` | CHK | Candidates matching the text, with that day's interviews. |
-| `POST /interviews/{id}/check-in` | CHK → VIS | Body `noticeShown` (boolean), `confirm?`. Never carries a photo. Idempotent: a repeat returns the existing visit. |
+| `GET /check-in/expected?date=` | CHK | The day's Expected interviews (default today) with masked contact details (CR-005). |
+| `POST /interviews/{id}/check-in` | CHK → VIS | Body `noticeShown?` (boolean), `confirm?: ["early_check_in"]`. Never carries a photo. Returns 201 for a new visit, or 200 with `alreadyCheckedIn: true` for a repeat (CR-005). |
 | `PUT /visits/{id}/photo` | CHK | Body is the JPEG (`image/jpeg`, ≤ 1 MB). Only if `notice_shown`. Replaces an existing photo. |
 | `GET /visits/{id}/photo` | CHK | Returns the image; `Cache-Control: no-store`; each view audited. 404 once purged. |
 | `POST /interviews/{id}/check-out` | VIS | Valid only from IN; repeat is a no-op returning the same result. |
-| `POST /visits/{id}/corrections` | VIS | Body `reason` and the corrected fields (check-in time, check-out time, or `void: true`). |
+| `POST /visits/{id}/corrections` | VIS | Body `kind` (`check_in_time`, `check_out_time`, `reopen`, `void`), `reason` (at least 3 characters), and `checkedInAt` or `checkedOutAt` for the time kinds (CR-005). |
 | `GET /visits?from=&to=&candidateId=&interviewerId=&cursor=` | VIS | History (FR-HIST-01/02) with scheduled vs actual duration and extension count. |
 | `GET /visits/export.csv?from=&to=&interviewerId=` | VIS | CSV export, streamed, audited; cells starting with `= + - @` are prefixed to prevent spreadsheet formula injection. |
 

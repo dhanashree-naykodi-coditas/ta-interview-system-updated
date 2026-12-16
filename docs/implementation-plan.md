@@ -95,14 +95,14 @@ Static analysis in CI: type-check (strict), ESLint with the security-relevant ru
 | Staging release candidate | UAT scripts with TA staff, real push on the browsers in use, restore drill, release notes, readiness checklist | G7 |
 | Production deployment | Config and secrets verified, backup verified, migrations, smoke tests, first real alert, monitoring, rollback rehearsed | G8 |
 
-Phases 10 (DevOps and infrastructure) run in parallel with M3 to M5 so that staging exists when M4 needs real push delivery. That needs the hosting decision (OQ-30) by the start of M3.
+Phases 10 (DevOps and infrastructure) run in parallel with M3 to M5 so that staging exists when M4 needs real push delivery. Hosting is deferred (DEC-47): until deployment is planned, everything runs locally, and real push is tested on `localhost`; testing on other devices or a real host waits for the hosting decision.
 
 ## 7. Risks and mitigations
 
 | Risk | Mitigation |
 |---|---|
 | Toolchain versions untested (RV-ARCH-05); TypeScript 7 conflicts with typescript-eslint's supported range (RV-G4-12) | First task T-PLAT-01 pins TypeScript 6.0.x and proves the whole toolchain before any module work |
-| Hosting undecided (OQ-30) delays staging and real push tests | Decision needed before M3; development and CI do not depend on it |
+| Hosting deferred (DEC-47): no staging, and no push test from a real host | Local runs and `localhost` push tests meanwhile; hosting decided before deployment, so before G6 and G7 |
 | Single reviewer (DEC-37) | Small modules, evidence kept in `review.md`, strict CI gates |
 | Specification drift | Same-change document updates; strict traceability check in CI |
 | Photo legal basis unknown (OQ-25); risk accepted with a go-live condition (DEC-40) | Photo tasks are isolated in CHK; photo capture can be switched off for a release without touching check-in |

@@ -11,9 +11,9 @@ Legend: — not started, D draft, R in review, A approved.
 | 0 | AUTH | Authentication & Access | A | A | A | A | A | | R |
 | 1 | CAND | Candidate Management | A | A | A | A | A | | R |
 | 1 | INT | Interview Management | A | A | A | A | A | | R |
-| 2 | VIS | Check-out & Visit History | A | A | A | A | A | | |
-| 2 | CHK | Candidate Check-in | A | A | A | A | A | | |
-| 2 | EXT | Time Extension | A | A | A | A | A | | |
+| 2 | VIS | Check-out & Visit History | A | A | A | A | A | | R |
+| 2 | CHK | Candidate Check-in | A | A | A | A | A | | R |
+| 2 | EXT | Time Extension | A | A | A | A | A | | R |
 | 3 | TIME | Interview Time Tracking | A | A | A | A | A | | |
 | 3 | NOT | Notification Management | A | A | A | A | A | | |
 | 4 | DASH | Dashboard | A | A | A | A | A | | |

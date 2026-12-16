@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Draft v0.1 (Phase 4, in review) |
-| Repository state | **Not yet a git repository.** Initialising it, choosing a host and setting up CI are open question OQ-40. |
+| Repository state | Local Git repository on `main` with feature branches and gate tags. The code goes to GitHub when you are ready (DEC-48); there is no remote and no CI yet. GitHub Actions can be added later and would run `npm run ci`. |
 | Assistant rule | I commit or push only when you ask me to. |
 
 ## 1. Branching

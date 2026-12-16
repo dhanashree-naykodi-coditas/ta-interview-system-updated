@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Status | Accepted at G2 (2026-12-15) as provisional; finalised in Phase 10 once OQ-30 is answered |
+| Status | Accepted at G2 (2026-12-15) as provisional. Updated 2026-12-16 (DEC-47 to 49): local-only for now; still host-neutral; finalised before any deployment |
 | Date | 2026-12-15 |
 | Gate | G2 |
-| Related | DEC-18, OQ-30, NFR-AVAIL-01, NFR-REC-01, NFR-SEC-01, NFR-SEC-03, [architecture.md](../architecture.md) §14 |
+| Related | DEC-18, DEC-47, DEC-48, DEC-49, OQ-30, NFR-AVAIL-01, NFR-REC-01, NFR-SEC-01, NFR-SEC-03, [architecture.md](../architecture.md) §14 |
 
 ## Context
 
@@ -38,3 +38,7 @@ Hosting is not decided (DEC-18), yet HTTPS is mandatory because the camera and W
 ## Review trigger
 
 Answer to OQ-30; a platform that cannot provide any of the above (for example no managed PostgreSQL).
+
+## Update 2026-12-16 (DEC-47 to DEC-49)
+
+For now the application runs only on the developer's machine: the API, the worker and the database container from `docker-compose.yml`, served over `http://localhost` (a secure context, so the camera and Web Push work there). Nothing is deployed and no cloud account is used. Version control is GitHub once pushed; there is no CI host, and `npm run ci` is the single command a future GitHub Actions workflow would run. Backups are a documented local `pg_dump` ([local-backup.md](../devops/local-backup.md)). The decision above is unchanged: containers and one database, no platform-specific services. Hosting, HTTPS for a real host, production backups and monitoring wiring are decided before deployment, and this ADR is finalised then.
