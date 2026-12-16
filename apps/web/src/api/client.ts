@@ -21,6 +21,8 @@ export class ApiError extends Error {
     readonly requestId: string | null = null,
     readonly fieldErrors: readonly FieldError[] = [],
     readonly retryAfterSeconds: number | null = null,
+    /** Things the user can acknowledge and resend with `confirm` (docs/api-specification.md section 4). */
+    readonly warnings: readonly unknown[] = [],
   ) {
     super(message);
     this.name = 'ApiError';
@@ -41,11 +43,14 @@ export interface RequestOptions {
   readonly query?: Record<string, string | number | undefined>;
   /** Polling the user did not cause; it must not keep the session alive (DEC-34). GET only. */
   readonly background?: boolean;
+  /** One per user intent, reused on a retry, so the server does the action once (section 4). */
+  readonly idempotencyKey?: string;
 }
 
 export interface ApiClient {
   get<T>(path: string, options?: RequestOptions): Promise<T>;
   post<T = undefined>(path: string, body?: unknown, options?: RequestOptions): Promise<T>;
+  patch<T>(path: string, body: unknown, options?: RequestOptions): Promise<T>;
 }
 
 const SERVER_MESSAGE = 'The server could not be reached. Try again in a moment.';
@@ -77,6 +82,7 @@ async function toError(response: Response): Promise<ApiError> {
         p.requestId,
         p.fieldErrors ?? [],
         retryAfter,
+        p.warnings ?? [],
       );
     }
   }
@@ -85,7 +91,7 @@ async function toError(response: Response): Promise<ApiError> {
 
 export function createApiClient(options: ApiClientOptions): ApiClient {
   async function send<T>(
-    method: 'GET' | 'POST',
+    method: 'GET' | 'POST' | 'PATCH',
     path: string,
     body: unknown,
     request: RequestOptions | undefined,
@@ -95,6 +101,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     if (method !== 'GET') {
       if (csrf) headers.set('x-csrf-token', csrf);
       headers.set('content-type', 'application/json');
+      if (request?.idempotencyKey) headers.set('idempotency-key', request.idempotencyKey);
     }
     const background = method === 'GET' && request?.background === true;
     if (background) headers.set('x-background-poll', '1');
@@ -124,5 +131,6 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
   return {
     get: (path, request) => send('GET', path, undefined, request),
     post: (path, body, request) => send('POST', path, body ?? {}, request),
+    patch: (path, body, request) => send('PATCH', path, body, request),
   };
 }

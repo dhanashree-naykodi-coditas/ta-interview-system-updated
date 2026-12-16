@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AUDIT_ACTIONS } from '@ta/contracts';
@@ -112,6 +112,8 @@ describe('filters', () => {
     await screen.findByRole('heading', { level: 1, name: 'Audit log' });
     const select = screen.getByLabelText('Action') as HTMLSelectElement;
     expect(select.options.length).toBe(AUDIT_ACTIONS.length + 1); // plus "Any action"
+    // The first request goes out after the heading renders; wait for it rather than assume it did.
+    await waitFor(() => expect(api.callsTo('GET /api/v1/audit').length).toBeGreaterThan(0));
     expect(api.callsTo('GET /api/v1/audit')[0]?.query.toString()).toBe('limit=50');
     await userEvent.selectOptions(select, 'user.created');
     await userEvent.type(screen.getByLabelText('Target type'), 'user');

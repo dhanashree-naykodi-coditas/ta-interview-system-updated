@@ -187,3 +187,39 @@ describe('errors', () => {
     expect(error).toMatchObject({ code: 'rate_limited', retryAfterSeconds: 30 });
   });
 });
+
+describe('PATCH, idempotency keys and warnings (T-CAND-09, T-INT-11)', () => {
+  it('sends PATCH with the CSRF header and a JSON body', async () => {
+    const { fn, calls } = fakeFetch(() => json(200, { ok: true }));
+    await client(fn).patch('/api/v1/candidates/1', { fullName: 'A', version: 1 });
+    const call = calls[0];
+    expect(call?.init.method).toBe('PATCH');
+    expect(headersOf(call).get('x-csrf-token')).toBe('csrf-abc');
+    expect(headersOf(call).get('content-type')).toBe('application/json');
+    expect(JSON.parse(String(call?.init.body))).toEqual({ fullName: 'A', version: 1 });
+  });
+
+  it('sends the Idempotency-Key header when one is given, on POST', async () => {
+    const { fn, calls } = fakeFetch(() => json(201, {}));
+    await client(fn).post('/api/v1/candidates', { fullName: 'A' }, { idempotencyKey: 'key-1' });
+    expect(headersOf(calls[0]).get('idempotency-key')).toBe('key-1');
+    await client(fn).post('/api/v1/candidates', { fullName: 'A' });
+    expect(headersOf(calls[1]).has('idempotency-key')).toBe(false);
+  });
+
+  it('keeps the warnings of a 409 on the error, and counts a PATCH as activity', async () => {
+    const warning = { code: 'possible_duplicate_candidate', matches: [{ id: 'c-1', name: 'A' }] };
+    const refused = fakeFetch(() => problem(409, 'confirmation_required', { warnings: [warning] }));
+    const error = await client(refused.fn)
+      .post('/api/v1/candidates', {})
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).code).toBe('confirmation_required');
+    expect((error as ApiError).warnings).toEqual([warning]);
+
+    const onUserActivity = vi.fn();
+    const ok = fakeFetch(() => json(200, {}));
+    await client(ok.fn, { onUserActivity }).patch('/api/v1/candidates/1', { version: 1 });
+    expect(onUserActivity).toHaveBeenCalledTimes(1);
+  });
+});
