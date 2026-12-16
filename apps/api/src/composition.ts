@@ -7,6 +7,8 @@ import { EventBus } from './platform/events.js';
 import { createLogger } from './platform/logging.js';
 import { PortRegistry, type PortRequirement } from './platform/ports.js';
 import { AuthService } from './modules/auth/index.js';
+import { CandidateReferenceHandlerPort, CandidateService } from './modules/cand/index.js';
+import { InterviewService } from './modules/int/index.js';
 import { SettingsService } from './modules/set/index.js';
 import { UnitOfWork } from './platform/unit-of-work.js';
 
@@ -14,9 +16,11 @@ import { UnitOfWork } from './platform/unit-of-work.js';
  * Ports that must have at least this many implementations before the process starts. Each module's
  * wiring adds its entries here when it is built (CandidateReferenceHandler: 2, VisitLifecycleHandler:
  * 2, VisitStateReader: 1, ExtensionCountProvider: 1, UserLifecycleHandler: 1; docs/spec-review.md
- * section 3). Empty until the first of those modules exists.
+ * section 3). CandidateReferenceHandler has one (INT) until VIS adds the second.
  */
-export const REQUIRED_PORTS: readonly PortRequirement[] = [];
+export const REQUIRED_PORTS: readonly PortRequirement[] = [
+  { port: CandidateReferenceHandlerPort, minimum: 1 },
+];
 
 export interface Container {
   readonly config: PlatformConfig;
@@ -28,6 +32,8 @@ export interface Container {
   readonly uow: UnitOfWork;
   readonly settings: SettingsService;
   readonly auth: AuthService;
+  readonly candidates: CandidateService;
+  readonly interviews: InterviewService;
   shutdown(): Promise<void>;
 }
 
@@ -62,6 +68,9 @@ export function createContainer(
   const uow = new UnitOfWork(db, clock, bus);
   const settings = new SettingsService(db);
   const auth = new AuthService({ db, uow, settings, ports });
+  const candidates = new CandidateService({ db, ports });
+  const interviews = new InterviewService({ db, ports, candidates });
+  ports.register(CandidateReferenceHandlerPort, interviews.candidateReferenceHandler());
 
   ports.assertComplete(REQUIRED_PORTS);
 
@@ -75,6 +84,8 @@ export function createContainer(
     uow,
     settings,
     auth,
+    candidates,
+    interviews,
     shutdown: () => db.destroy(),
   };
 }

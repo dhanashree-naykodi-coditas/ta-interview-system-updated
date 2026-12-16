@@ -75,6 +75,56 @@ export interface SessionTable {
   user_agent: string | null;
 }
 
+type Nullable<T> = ColumnType<T | null, T | null | undefined, T | null>;
+
+export interface CandidateTable {
+  id: string;
+  full_name: string;
+  email: string | null;
+  email_norm: string | null;
+  phone: string | null;
+  phone_e164: string | null;
+  merged_into_id: Nullable<string>;
+  anonymised_at: Nullable<Date>;
+  created_by: string;
+  created_at: Timestamp;
+  updated_at: Timestamp;
+  version: Generated<number>;
+}
+
+export interface InterviewerTable {
+  id: string;
+  name: string;
+  email: string | null;
+  active: Generated<boolean>;
+  created_at: Timestamp;
+  updated_at: Timestamp;
+  version: Generated<number>;
+}
+
+export interface InterviewTable {
+  id: string;
+  candidate_id: string;
+  interviewer_id: string;
+  assigned_ta_id: string | null;
+  scheduled_start: Timestamp;
+  scheduled_duration_min: number;
+  effective_end: Timestamp;
+  status: Generated<'scheduled' | 'cancelled' | 'rescheduled'>;
+  cancel_reason: Nullable<string>;
+  reschedule_reason: Nullable<string>;
+  rescheduled_from_id: Nullable<string>;
+  rescheduled_to_id: Nullable<string>;
+  round: string | null;
+  location: string | null;
+  notes: string | null;
+  past_reason: string | null;
+  created_by: string;
+  created_at: Timestamp;
+  updated_at: Timestamp;
+  version: Generated<number>;
+}
+
 export interface Database {
   app_user: AppUserTable;
   session: SessionTable;
@@ -82,4 +132,7 @@ export interface Database {
   audit_record: AuditRecordTable;
   idempotency_record: IdempotencyRecordTable;
   worker_heartbeat: WorkerHeartbeatTable;
+  candidate: CandidateTable;
+  interviewer: InterviewerTable;
+  interview: InterviewTable;
 }

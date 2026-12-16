@@ -18,6 +18,7 @@ export const ERROR_CODES = {
   invalid_state: 409,
   extension_limit_reached: 409,
   duplicate_interview: 409,
+  name_in_use: 409,
   candidate_has_open_visit: 409,
   notice_not_shown: 409,
   payload_too_large: 413,

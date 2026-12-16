@@ -44,16 +44,32 @@ describe('the assembled server', () => {
     expect(protectedRoutes.map((r) => `${r.method} ${r.url}`).sort()).toEqual([
       'GET /api/v1/audit',
       'GET /api/v1/auth/session',
+      'GET /api/v1/candidates',
+      'GET /api/v1/candidates/:id',
+      'GET /api/v1/interviewers',
+      'GET /api/v1/interviews',
+      'GET /api/v1/interviews/:id',
       'GET /api/v1/settings/public',
       'GET /api/v1/users',
+      'PATCH /api/v1/candidates/:id',
+      'PATCH /api/v1/interviewers/:id',
+      'PATCH /api/v1/interviews/:id',
       'POST /api/v1/auth/change-password',
       'POST /api/v1/auth/logout',
+      'POST /api/v1/candidates',
+      'POST /api/v1/candidates/:id/merge',
+      'POST /api/v1/interviewers',
+      'POST /api/v1/interviews',
+      'POST /api/v1/interviews/:id/cancel',
+      'POST /api/v1/interviews/:id/delay',
+      'POST /api/v1/interviews/:id/reschedule',
+      'POST /api/v1/interviews/conflicts',
     ]);
     for (const route of protectedRoutes) {
       const res = await app.inject({
-        method: route.method as 'GET' | 'POST',
+        method: route.method as 'GET' | 'POST' | 'PATCH',
         url: route.url,
-        payload: route.method === 'POST' ? {} : undefined,
+        payload: route.method === 'GET' ? undefined : {},
       });
       expect(res.statusCode, `${route.method} ${route.url}`).toBe(401);
       expect(res.json()).toMatchObject({ code: 'unauthenticated' });

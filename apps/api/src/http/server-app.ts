@@ -5,6 +5,8 @@ import { createAuthenticate } from './auth-hook.js';
 import { registerHealthRoutes } from './health.js';
 import { registerAuditRoutes } from './routes/audit.js';
 import { registerAuthRoutes } from './routes/auth.js';
+import { registerCandidateRoutes } from './routes/candidates.js';
+import { registerInterviewRoutes } from './routes/interviews.js';
 import { registerSettingsRoutes } from './routes/settings.js';
 import { registerWebFiles } from './web-files.js';
 
@@ -14,12 +16,14 @@ import { registerWebFiles } from './web-files.js';
  * server.ts so a test can assemble the same thing and inspect its routes.
  */
 export async function createServerApp(container: Container): Promise<FastifyInstance> {
-  const { config, logger, db, auth, settings } = container;
+  const { config, logger, db, auth, settings, candidates, interviews, uow } = container;
   const app = await buildApp({ config, logger, authenticate: createAuthenticate(auth) });
   registerHealthRoutes(app, { db, logger });
   registerAuthRoutes(app, { auth });
   registerSettingsRoutes(app, { settings });
   registerAuditRoutes(app, { db, logger });
+  registerCandidateRoutes(app, { candidates, uow });
+  registerInterviewRoutes(app, { interviews, uow });
   if (config.webRoot) await registerWebFiles(app, { root: config.webRoot });
   return app;
 }
