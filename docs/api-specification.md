@@ -53,6 +53,7 @@ Every error is `application/problem+json` (RFC 9457), with these members:
 | `name_in_use` | 409 | An active interviewer already has this name, ignoring case (added in M2, CR-004) |
 | `candidate_has_open_visit` | 409 | Merge or second check-in blocked (BR-C-02, BR-D-03) |
 | `notice_not_shown` | 409 | Photo upload without the notice tick (BR-P-01) |
+| `invalid_subscription` | 422 | Push subscription refused: host not allowed, malformed keys or more than 10 browsers (added in M4, CR-006) |
 | `payload_too_large`, `unsupported_media_type` | 413, 415 | Photo larger than 1 MB or not JPEG |
 | `rate_limited` | 429 | `Retry-After` header set |
 | `internal_error`, `not_ready` | 500, 503 | Generic |

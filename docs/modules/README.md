@@ -15,7 +15,7 @@ Legend: — not started, D draft, R in review, A approved.
 | 2 | CHK | Candidate Check-in | A | A | A | A | A | | R |
 | 2 | EXT | Time Extension | A | A | A | A | A | | R |
 | 3 | TIME | Interview Time Tracking | A | A | A | A | A | | |
-| 3 | NOT | Notification Management | A | A | A | A | A | | |
+| 3 | NOT | Notification Management | A | A | A | A | A | | R |
 | 4 | DASH | Dashboard | A | A | A | A | A | | |
 | 4 | PRIV | Privacy & Retention | A | A | A | A | A | | |
 
