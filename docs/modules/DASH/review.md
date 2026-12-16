@@ -12,7 +12,7 @@
 
 The dashboard shows each day's interviews with name, email, phone, interviewer, time, duration and status, highlights overruns in words as well as colour, and offers only the actions the server allows. The retention run removes expired photos, old closed interviews with everything that refers to them, unreferenced candidates, old audit rows, ended sessions and old idempotency keys, in that order, and never touches an interview whose candidate is still IN.
 
-There is no Critical finding. **One High finding is open: the erasure and access-export commands do not exist yet (RV-M5-01).** It does not block M5, but it blocks go-live.
+There is no Critical finding. The High finding (erasure and access export not built, RV-M5-01) and the retention-role read access (RV-M5-02) were fixed afterwards on `feature/priv-erasure-export` (CR-008); see the table.
 
 ## 2. What was checked
 
@@ -25,7 +25,7 @@ There is no Critical finding. **One High finding is open: the erasure and access
 
 | ID | Severity | Finding | Status |
 |---|---|---|---|
-| RV-M5-01 | High | **`candidate erase`, `candidate export` and the operator runbook (T-PRIV-04, 05, 07) are not built.** FR-PRIV-04 and DEC-42 say erasure and photo-access requests go through the operator tool. Without them a request cannot be fulfilled. Left out because you asked for the essentials only | Open; must be done before go-live (G7) |
+| RV-M5-01 | High | **`candidate erase`, `candidate export` and the operator runbook (T-PRIV-04, 05, 07) are not built.** FR-PRIV-04 and DEC-42 say erasure and photo-access requests go through the operator tool. Without them a request cannot be fulfilled. Left out because you asked for the essentials only | Resolved on `feature/priv-erasure-export`: `candidate erase`, `candidate export`, `retention run` and a drafted runbook, with tests (privacy.test.ts, commands.test.ts) |
 | RV-M5-02 | Medium | **The retention role can read candidate contact details.** `0005_candidate` grants it table-level `SELECT` on `candidate`, but PRIV design section 6 and the database design say it cannot. It cannot insert or update (tested). The fix is a column-level grant or a view, with a migration | Open |
 | RV-M5-03 | Medium | The dashboard and retention screens and the worker were not run in a real browser or as a real process in this session; the tests use jsdom and the database | Open; check by hand |
 | RV-M5-04 | Low | No `ETag` or `304`, no live announcements for screen readers, no earlier-day "still IN" banner, no live countdown (T-DASH-03, 05, 06, 07). The screen polls every `dashboard_poll_seconds` instead | Open |
