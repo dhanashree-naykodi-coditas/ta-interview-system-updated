@@ -15,6 +15,7 @@ import type { PlatformConfig } from '../platform/config.js';
 import { AppError, describeError, toProblem } from '../platform/errors.js';
 import type { Actor } from '../platform/request-context.js';
 import { RateWindow } from './rate-window.js';
+import { isApiPath } from './web-files.js';
 
 export type { Actor } from '../platform/request-context.js';
 
@@ -39,6 +40,9 @@ declare module 'fastify' {
   }
   interface FastifyContextConfig {
     public?: boolean;
+    /** A route of the web app's own files: public, except for a path under /api. */
+    web?: boolean;
+    allowDuringPasswordChange?: boolean;
     userRateLimit?: { max: number; timeWindowMs?: number };
   }
 }
@@ -156,6 +160,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       }),
   });
 
+  const siteOrigin = new URL(config.appOrigin).origin;
   const userWindows = new RateWindow();
   const routeWindows = new RateWindow();
 
@@ -166,19 +171,29 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
         const routeConfig = request.routeOptions?.config ?? {};
         request.actor = null;
         if (routeConfig.public === true) return;
+        // The web app's own files need no session; a path under /api never counts as one of them.
+        if (routeConfig.web === true && !isApiPath(request.url)) return;
 
         const actor = await options.authenticate(request);
         if (!actor) throw new AppError('unauthenticated', 'Sign in to continue.');
         request.actor = actor;
 
-        if (
-          !SAFE_METHODS.has(request.method) &&
-          !csrfMatches(request.headers['x-csrf-token'], actor.csrfToken)
-        ) {
-          throw new AppError(
-            'csrf_failed',
-            'The request could not be verified. Reload the page and try again.',
-          );
+        if (!SAFE_METHODS.has(request.method)) {
+          // A browser always sends Origin on a write; one that names another site is refused. A
+          // client that sends none (a script, a test) still needs the matching CSRF token.
+          const origin = request.headers.origin;
+          const wrongOrigin = origin !== undefined && origin !== siteOrigin;
+          if (wrongOrigin || !csrfMatches(request.headers['x-csrf-token'], actor.csrfToken)) {
+            throw new AppError(
+              'csrf_failed',
+              'The request could not be verified. Reload the page and try again.',
+            );
+          }
+        }
+
+        // A one-time password must be changed before anything else works (FR-AUTH-06).
+        if (actor.mustChangePassword && routeConfig.allowDuringPasswordChange !== true) {
+          throw new AppError('password_change_required', 'Change your password to continue.');
         }
 
         const checks = [

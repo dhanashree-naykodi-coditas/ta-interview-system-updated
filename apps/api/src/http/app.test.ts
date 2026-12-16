@@ -16,11 +16,24 @@ const config = {
   logLevel: 'debug' as const,
   workerTickSeconds: 10,
   dbPoolMax: 10,
+  webRoot: null,
 };
 
-const SESSION: Actor = { userId: 'user-1', csrfToken: 'csrf-secret-1' };
+const SESSION: Actor = {
+  userId: 'user-1',
+  username: 'ta.one',
+  csrfToken: 'csrf-secret-1',
+  mustChangePassword: false,
+};
+const MUST_CHANGE: Actor = { ...SESSION, mustChangePassword: true };
 const signedIn = (req: { headers: Record<string, unknown> }) =>
-  Promise.resolve(req.headers['x-test-user'] ? SESSION : null);
+  Promise.resolve(
+    req.headers['x-test-user'] === 'must-change'
+      ? MUST_CHANGE
+      : req.headers['x-test-user']
+        ? SESSION
+        : null,
+  );
 
 async function setup(options: { ipLimit?: number; userLimit?: number } = {}) {
   const logs: Record<string, unknown>[] = [];
@@ -76,6 +89,17 @@ async function setup(options: { ipLimit?: number; userLimit?: number } = {}) {
     public: true,
     body: z.strictObject({ x: z.string() }),
     handler: async () => ({ status: 204 }),
+  });
+  defineRoute(app, {
+    method: 'POST',
+    url: '/api/v1/change-password-like',
+    allowDuringPasswordChange: true,
+    handler: async () => ({ status: 204 }),
+  });
+  defineRoute(app, {
+    method: 'GET',
+    url: '/api/v1/where-from',
+    handler: async () => ({ body: { ip: getRequestContext()?.ip } }),
   });
   defineRoute(app, {
     method: 'GET',
@@ -247,6 +271,81 @@ describe('authentication and CSRF order (TC-PLAT-03)', () => {
   });
 });
 
+describe('Origin check on writes (TC-AUTH-15)', () => {
+  const write = (origin?: string) =>
+    get().then(({ app }) =>
+      app.inject({
+        method: 'POST',
+        url: '/api/v1/things',
+        headers: {
+          ...AS_USER,
+          'x-csrf-token': SESSION.csrfToken,
+          ...(origin ? { origin } : {}),
+        },
+        payload: { name: 'ok' },
+      }),
+    );
+
+  it('rejects a write whose Origin is not the site origin', async () => {
+    const res = await write('https://evil.example');
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toMatchObject({ code: 'csrf_failed' });
+  });
+
+  it('accepts a write from the site origin', async () => {
+    expect((await write('http://localhost:3000')).statusCode).toBe(201);
+  });
+
+  it('relies on the CSRF token when a client sends no Origin at all', async () => {
+    expect((await write()).statusCode).toBe(201);
+  });
+});
+
+describe('forced password change gate (TC-AUTH-12)', () => {
+  const MUST = { 'x-test-user': 'must-change' };
+
+  it('refuses every ordinary route while a one-time password is in use', async () => {
+    const res = await (
+      await get()
+    ).app.inject({ method: 'GET', url: '/api/v1/ping', headers: MUST });
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toMatchObject({ code: 'password_change_required' });
+  });
+
+  it('lets the routes marked for it through', async () => {
+    const res = await (
+      await get()
+    ).app.inject({
+      method: 'POST',
+      url: '/api/v1/change-password-like',
+      headers: { ...MUST, 'x-csrf-token': SESSION.csrfToken },
+    });
+    expect(res.statusCode).toBe(204);
+  });
+
+  it('still checks the CSRF token on the routes it lets through', async () => {
+    const res = await (
+      await get()
+    ).app.inject({ method: 'POST', url: '/api/v1/change-password-like', headers: MUST });
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toMatchObject({ code: 'csrf_failed' });
+  });
+});
+
+describe('client address in the request context (FR-AUD-01)', () => {
+  it('gives handlers and the code they call the client address', async () => {
+    const res = await (
+      await get()
+    ).app.inject({
+      method: 'GET',
+      url: '/api/v1/where-from',
+      headers: AS_USER,
+      remoteAddress: '203.0.113.9',
+    });
+    expect(res.json()).toEqual({ ip: '203.0.113.9' });
+  });
+});
+
 describe('hostile input (TC-PLAT-03, EC-SEC-05)', () => {
   const write = async (payload: unknown, headers: Record<string, string> = {}) =>
     (await get()).app.inject({
@@ -355,7 +454,7 @@ describe('rate limits (SC-7)', () => {
   });
 });
 
-describe('access log (TC-PLAT-09, NFR-OBS, SC-8)', () => {
+describe('access log (TC-AUD-05, TC-PLAT-09, NFR-OBS, SC-8)', () => {
   it('records method, route pattern, status and duration, never query values or bodies', async () => {
     const { app, logs } = await get();
     await app.inject({

@@ -28,6 +28,7 @@ const envSchema = z.object({
   DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//),
   APP_ORIGIN: z.url(),
   TRUST_PROXY: z.string().optional(),
+  WEB_ROOT: z.string().min(1).optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
   WORKER_TICK_SECONDS: integer(5, 300, 10),
   DB_POOL_MAX: integer(1, 50, 10),
@@ -45,6 +46,8 @@ export interface PlatformConfig {
   readonly logLevel: 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace';
   readonly workerTickSeconds: number;
   readonly dbPoolMax: number;
+  /** Directory of the built web app to serve from this origin, or null to serve the API only. */
+  readonly webRoot: string | null;
 }
 
 export function loadPlatformConfig(env: Record<string, string | undefined>): PlatformConfig {
@@ -76,5 +79,6 @@ export function loadPlatformConfig(env: Record<string, string | undefined>): Pla
     logLevel: raw.LOG_LEVEL,
     workerTickSeconds: raw.WORKER_TICK_SECONDS,
     dbPoolMax: raw.DB_POOL_MAX,
+    webRoot: raw.WEB_ROOT ?? null,
   };
 }

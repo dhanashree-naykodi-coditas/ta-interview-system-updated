@@ -25,14 +25,23 @@ const SENSITIVE_KEYS = [
   'auth',
   'vapidPrivateKey',
   'secret',
+  'set-cookie',
+  'x-csrf-token',
+  'endpoint',
+  'ciphertext',
+  'fullName',
+  'notes',
 ];
 
-const REDACT_PATHS = SENSITIVE_KEYS.flatMap((key) => [
-  key,
-  `*.${key}`,
-  `*.*.${key}`,
-  `*.*.*.${key}`,
-]);
+// A key with a hyphen needs the bracket form in a redaction path.
+const member = (key: string): string => (/^[A-Za-z_$][\w$]*$/.test(key) ? key : `["${key}"]`);
+const join = (prefix: string, key: string): string =>
+  key.startsWith('[') ? `${prefix}${key}` : `${prefix}.${key}`;
+
+const REDACT_PATHS = SENSITIVE_KEYS.flatMap((key) => {
+  const name = member(key);
+  return [name, join('*', name), join('*.*', name), join('*.*.*', name)];
+});
 
 export interface LoggerOptions {
   readonly level: string;

@@ -12,6 +12,11 @@ export class FakeClock implements Clock {
     return Promise.resolve(new Date(this.current));
   }
 
+  /** The current fake time in milliseconds, for code that takes a `() => number`. */
+  nowMs(): number {
+    return this.current.getTime();
+  }
+
   set(time: Date | string): void {
     this.current = new Date(time);
   }

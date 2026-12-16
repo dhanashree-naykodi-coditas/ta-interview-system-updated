@@ -18,6 +18,8 @@ RUN npm run build
 
 FROM node:24-alpine AS runtime
 ENV NODE_ENV=production
+# The API serves the built web app from this directory, on its own origin (T-PLAT-16).
+ENV WEB_ROOT=/app/apps/web/dist
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 COPY apps/api/package.json apps/api/

@@ -12,6 +12,7 @@ await build({
     server: 'src/server.ts',
     worker: 'src/worker.ts',
     migrate: 'src/cli/migrate.ts',
+    cli: 'src/cli/main.ts',
   },
   outdir: 'dist',
   bundle: true,

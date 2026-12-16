@@ -11,7 +11,7 @@ function capture() {
   return { lines, logger };
 }
 
-// TC-PLAT-09 (T-PLAT-08, NFR-OBS): structured logs that never carry secrets or personal data.
+// TC-AUD-04, TC-PLAT-09 (T-AUD-01, T-PLAT-08, NFR-OBS): structured logs that never carry secrets or personal data.
 describe('createLogger', () => {
   it('writes one JSON object per event with the service name and an ISO time', () => {
     const { lines, logger } = capture();
@@ -38,6 +38,13 @@ describe('createLogger', () => {
     ['photo bytes', { photo: 'hunter2' }],
     ['body', { body: { anything: 'hunter2' } }],
     ['vapid key', { vapidPrivateKey: 'hunter2' }],
+    ['password hash', { passwordHash: 'hunter2' }],
+    ['set-cookie header', { res: { headers: { 'set-cookie': '__Host-session=hunter2' } } }],
+    ['csrf header', { req: { headers: { 'x-csrf-token': 'hunter2' } } }],
+    ['push endpoint', { subscription: { endpoint: 'https://push.example.test/hunter2' } }],
+    ['photo ciphertext', { photo: { ciphertext: 'hunter2' } }],
+    ['candidate name', { candidate: { fullName: 'hunter2' } }],
+    ['interview notes', { interview: { notes: 'hunter2' } }],
   ])('redacts %s', (_name, payload) => {
     const { lines, logger } = capture();
     logger.info(payload, 'event');
@@ -47,7 +54,10 @@ describe('createLogger', () => {
   it('adds the request id and user id from the current request context', () => {
     const { lines, logger } = capture();
     runWithRequestContext(
-      { requestId: 'req-42', actor: { userId: 'user-7', csrfToken: 'x' } },
+      {
+        requestId: 'req-42',
+        actor: { userId: 'user-7', username: 'ta.one', csrfToken: 'x', mustChangePassword: false },
+      },
       () => {
         logger.info('inside');
       },

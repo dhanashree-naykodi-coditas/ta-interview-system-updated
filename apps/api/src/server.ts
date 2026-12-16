@@ -1,14 +1,11 @@
 import { createContainer } from './composition.js';
-import { buildApp } from './http/app.js';
-import { registerHealthRoutes } from './http/health.js';
+import { createServerApp } from './http/server-app.js';
 
-// API process. Routes are added here as modules are built; until AUTH exists nothing can sign in,
-// so every protected route answers 401 and only /healthz and /readyz are reachable.
+// API process. Each module's routes are registered in http/server-app.ts.
 const container = createContainer(process.env);
-const { config, logger, db } = container;
+const { config, logger } = container;
 
-const app = await buildApp({ config, logger, authenticate: async () => null });
-registerHealthRoutes(app, { db, logger });
+const app = await createServerApp(container);
 
 let stopping = false;
 async function stop(signal: string): Promise<void> {

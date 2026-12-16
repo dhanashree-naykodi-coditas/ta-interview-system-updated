@@ -17,6 +17,7 @@ const config = {
   logLevel: 'debug' as const,
   workerTickSeconds: 10,
   dbPoolMax: 10,
+  webRoot: null,
 };
 
 let testDb: TestDb;

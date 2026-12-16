@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+
+// TC-SET-03 (T-SET-02, FR-SET-03, NFR-SEC-03): the environment is validated at start-up and an
+// error names the variable, never its value.
 import { ConfigError, loadPlatformConfig } from './config.js';
 
 const valid = {
@@ -16,6 +19,13 @@ describe('loadPlatformConfig (docs/modules/SET/design.md section 2)', () => {
     expect(config.dbPoolMax).toBe(10);
     expect(config.appOrigin).toBe('http://localhost:3000');
     expect(config.trustProxy).toBe(false);
+  });
+
+  it('serves no web files unless WEB_ROOT names a directory', () => {
+    expect(loadPlatformConfig(valid).webRoot).toBeNull();
+    expect(loadPlatformConfig({ ...valid, WEB_ROOT: '/app/apps/web/dist' }).webRoot).toBe(
+      '/app/apps/web/dist',
+    );
   });
 
   it('reads numbers and the proxy list from strings', () => {

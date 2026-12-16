@@ -6,6 +6,8 @@ import { describeError } from './platform/errors.js';
 import { EventBus } from './platform/events.js';
 import { createLogger } from './platform/logging.js';
 import { PortRegistry, type PortRequirement } from './platform/ports.js';
+import { AuthService } from './modules/auth/index.js';
+import { SettingsService } from './modules/set/index.js';
 import { UnitOfWork } from './platform/unit-of-work.js';
 
 /**
@@ -24,6 +26,8 @@ export interface Container {
   readonly bus: EventBus;
   readonly ports: PortRegistry;
   readonly uow: UnitOfWork;
+  readonly settings: SettingsService;
+  readonly auth: AuthService;
   shutdown(): Promise<void>;
 }
 
@@ -56,6 +60,8 @@ export function createContainer(
   });
   const ports = new PortRegistry();
   const uow = new UnitOfWork(db, clock, bus);
+  const settings = new SettingsService(db);
+  const auth = new AuthService({ db, uow, settings, ports });
 
   ports.assertComplete(REQUIRED_PORTS);
 
@@ -67,6 +73,8 @@ export function createContainer(
     bus,
     ports,
     uow,
+    settings,
+    auth,
     shutdown: () => db.destroy(),
   };
 }

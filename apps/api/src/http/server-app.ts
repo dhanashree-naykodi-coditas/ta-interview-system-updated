@@ -1,0 +1,25 @@
+import type { FastifyInstance } from 'fastify';
+import type { Container } from '../composition.js';
+import { buildApp } from './app.js';
+import { createAuthenticate } from './auth-hook.js';
+import { registerHealthRoutes } from './health.js';
+import { registerAuditRoutes } from './routes/audit.js';
+import { registerAuthRoutes } from './routes/auth.js';
+import { registerSettingsRoutes } from './routes/settings.js';
+import { registerWebFiles } from './web-files.js';
+
+/**
+ * The API as the server runs it: the request pipeline with AUTH as its authenticator, and every
+ * module's routes. Each later module adds its `register...Routes` call here. Kept apart from
+ * server.ts so a test can assemble the same thing and inspect its routes.
+ */
+export async function createServerApp(container: Container): Promise<FastifyInstance> {
+  const { config, logger, db, auth, settings } = container;
+  const app = await buildApp({ config, logger, authenticate: createAuthenticate(auth) });
+  registerHealthRoutes(app, { db, logger });
+  registerAuthRoutes(app, { auth });
+  registerSettingsRoutes(app, { settings });
+  registerAuditRoutes(app, { db, logger });
+  if (config.webRoot) await registerWebFiles(app, { root: config.webRoot });
+  return app;
+}

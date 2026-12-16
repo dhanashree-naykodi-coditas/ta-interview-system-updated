@@ -21,6 +21,8 @@ export interface RouteSpec<B = undefined, Q = undefined> {
   readonly url: string;
   /** Skips authentication and CSRF. Only sign-in and the health endpoints are public. */
   readonly public?: boolean;
+  /** Still works while the user must change a one-time password: sign-out, session and the change itself. */
+  readonly allowDuringPasswordChange?: boolean;
   /** Build it with `z.strictObject` so unknown fields are rejected, not ignored. */
   readonly body?: ZodType<B>;
   readonly query?: ZodType<Q>;
@@ -48,6 +50,7 @@ export function defineRoute<B = undefined, Q = undefined>(
     ...(spec.bodyLimit ? { bodyLimit: spec.bodyLimit } : {}),
     config: {
       public: spec.public === true,
+      ...(spec.allowDuringPasswordChange ? { allowDuringPasswordChange: true } : {}),
       ...(spec.userRateLimit ? { userRateLimit: spec.userRateLimit } : {}),
       ...(spec.ipRateLimit
         ? { rateLimit: { max: spec.ipRateLimit.max, timeWindow: spec.ipRateLimit.timeWindowMs } }
@@ -57,7 +60,7 @@ export function defineRoute<B = undefined, Q = undefined>(
       const body = (spec.body ? parseWith(spec.body, request.body) : undefined) as B;
       const query = (spec.query ? parseWith(spec.query, request.query) : undefined) as Q;
       const result = await runWithRequestContext(
-        { requestId: request.id, actor: request.actor },
+        { requestId: request.id, actor: request.actor, ip: request.ip },
         () => spec.handler(request, { actor: request.actor, body, query }),
       );
       for (const [name, value] of Object.entries(result.headers ?? {})) reply.header(name, value);

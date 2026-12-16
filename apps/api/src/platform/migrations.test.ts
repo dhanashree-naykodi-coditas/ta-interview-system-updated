@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestDb, type TestDb } from '../../test/support/db.js';
+import { migrations } from './migrations/index.js';
 
 // TC-PLAT-07 (T-PLAT-06): the database enforces the platform invariants and the three roles have
 // exactly the rights in docs/database-design.md section 7.
@@ -39,7 +40,8 @@ describe('platform migration 0001', () => {
 
   it('records the migration so a second run changes nothing', async () => {
     const { rows } = await as(testDb.adminUrl, `select name from kysely_migration order by name`);
-    expect(rows.map((r) => r.name)).toEqual(['0001_platform']);
+    // Every registered migration is recorded once, in order: nothing is missing or applied twice.
+    expect(rows.map((r) => r.name)).toEqual(Object.keys(migrations).sort());
   });
 
   it('keys idempotency records by user and key', async () => {
