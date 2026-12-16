@@ -11,6 +11,7 @@ import { registerSettingsRoutes } from './routes/settings.js';
 import { registerCheckInRoutes } from './routes/check-in.js';
 import { registerExtensionRoutes } from './routes/extensions.js';
 import { registerPhotoRoutes } from './routes/photos.js';
+import { registerPushRoutes } from './routes/push.js';
 import { registerVisitRoutes } from './routes/visits.js';
 import { registerWebFiles } from './web-files.js';
 
@@ -32,11 +33,12 @@ export async function createServerApp(container: Container): Promise<FastifyInst
     extensions,
     checkIns,
     photos,
+    notifications,
     uow,
   } = container;
   const app = await buildApp({ config, logger, authenticate: createAuthenticate(auth) });
   registerHealthRoutes(app, { db, logger });
-  registerAuthRoutes(app, { auth });
+  registerAuthRoutes(app, { auth, notifications, uow });
   registerSettingsRoutes(app, { settings });
   registerAuditRoutes(app, { db, logger });
   registerCandidateRoutes(app, { candidates, uow });
@@ -44,6 +46,7 @@ export async function createServerApp(container: Container): Promise<FastifyInst
   registerCheckInRoutes(app, { checkIns, settings, uow });
   registerPhotoRoutes(app, { photos, uow });
   registerExtensionRoutes(app, { extensions, uow });
+  registerPushRoutes(app, { notifications, uow });
   registerVisitRoutes(app, { visits, candidates, settings, uow });
   if (config.webRoot) await registerWebFiles(app, { root: config.webRoot });
   return app;

@@ -2,6 +2,7 @@ import { userInfo } from 'node:os';
 import { createInterface } from 'node:readline/promises';
 import { createContainer } from '../composition.js';
 import { registerAuthCommands } from '../modules/auth/index.js';
+import { registerPushCommands } from '../modules/not/index.js';
 import { registerSettingsCommands } from '../modules/set/index.js';
 import { describeError } from '../platform/errors.js';
 import { CommandRegistry } from '../platform/commands.js';
@@ -15,6 +16,7 @@ const container = createContainer(process.env);
 const registry = new CommandRegistry();
 registerAuthCommands(registry, { auth: container.auth });
 registerSettingsCommands(registry, { settings: container.settings, uow: container.uow });
+registerPushCommands(registry);
 
 const terminal = createInterface({ input: process.stdin, output: process.stderr });
 let exitCode: number;

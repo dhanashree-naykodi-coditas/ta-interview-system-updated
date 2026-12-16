@@ -46,11 +46,12 @@ describe('problem details contract (SC-6, RFC 9457)', () => {
     expect(statusForCode('name_in_use')).toBe(409);
     expect(statusForCode('candidate_has_open_visit')).toBe(409);
     expect(statusForCode('notice_not_shown')).toBe(409);
+    expect(statusForCode('invalid_subscription')).toBe(422);
     expect(statusForCode('payload_too_large')).toBe(413);
     expect(statusForCode('unsupported_media_type')).toBe(415);
     expect(statusForCode('rate_limited')).toBe(429);
     expect(statusForCode('internal_error')).toBe(500);
     expect(statusForCode('not_ready')).toBe(503);
-    expect(Object.keys(ERROR_CODES)).toHaveLength(21);
+    expect(Object.keys(ERROR_CODES)).toHaveLength(22);
   });
 });

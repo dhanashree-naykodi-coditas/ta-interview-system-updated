@@ -7,12 +7,17 @@ import {
   type SessionView,
 } from '@ta/contracts';
 import type { AuthService, AuthSession } from '../../modules/auth/index.js';
+import type { NotificationService } from '../../modules/not/index.js';
+import type { UnitOfWork } from '../../platform/unit-of-work.js';
 import { AppError } from '../../platform/errors.js';
 import { sessionOf, sessionTokenOf } from '../auth-hook.js';
 import { defineRoute } from '../routes.js';
 
 export interface AuthRouteDeps {
   readonly auth: AuthService;
+  /** With both, sign-out also removes this browser's push subscription (ADR-0008). */
+  readonly notifications?: NotificationService;
+  readonly uow?: UnitOfWork;
 }
 
 const COOKIE_ATTRIBUTES = 'HttpOnly; Secure; SameSite=Strict; Path=/';
@@ -67,11 +72,19 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
     url: '/api/v1/auth/logout',
     allowDuringPasswordChange: true,
     body: logoutBodySchema.optional(),
-    handler: async (request) => {
+    handler: async (request, { body }) => {
       const token = sessionTokenOf(request);
+      const actor = request.actor;
+      // This browser stops receiving this person's alerts (ADR-0008). A failure here must not keep
+      // someone signed in, so it is swallowed after the sign-out below has run.
+      const unsubscribe =
+        body?.pushEndpoint && actor && deps.notifications && deps.uow
+          ? deps.uow
+              .run((ctx) => deps.notifications!.unsubscribeEndpoint(ctx, actor, body.pushEndpoint!))
+              .catch(() => undefined)
+          : Promise.resolve();
       if (token) await auth.signOut(token);
-      // A later module removes this browser's push subscription here (ADR-0008): `pushEndpoint` is
-      // accepted now so the endpoint contract does not change when it arrives.
+      await unsubscribe;
       return {
         status: 204,
         headers: {

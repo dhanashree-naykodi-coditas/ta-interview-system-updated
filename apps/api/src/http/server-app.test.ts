@@ -43,6 +43,13 @@ describe('the assembled server', () => {
     const protectedRoutes = app.routeInventory().filter((route) => !route.public);
     expect(protectedRoutes.map((r) => `${r.method} ${r.url}`).sort()).toEqual(
       [
+        'DELETE /api/v1/push/subscriptions/:id',
+        'GET /api/v1/alerts',
+        'GET /api/v1/push/public-key',
+        'GET /api/v1/push/subscriptions/mine',
+        'POST /api/v1/alerts/:id/acknowledge',
+        'POST /api/v1/push/subscriptions',
+        'POST /api/v1/push/test',
         'GET /api/v1/audit',
         'GET /api/v1/check-in/expected',
         'GET /api/v1/check-in/search',

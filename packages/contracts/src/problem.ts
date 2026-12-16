@@ -21,6 +21,7 @@ export const ERROR_CODES = {
   name_in_use: 409,
   candidate_has_open_visit: 409,
   notice_not_shown: 409,
+  invalid_subscription: 422,
   payload_too_large: 413,
   unsupported_media_type: 415,
   rate_limited: 429,

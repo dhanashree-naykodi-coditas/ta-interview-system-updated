@@ -6,12 +6,14 @@ import { describeError } from './platform/errors.js';
 import { EventBus } from './platform/events.js';
 import { createLogger } from './platform/logging.js';
 import { PortRegistry, type PortRequirement } from './platform/ports.js';
-import { AuthService } from './modules/auth/index.js';
+import { AuthService, UserLifecycleHandlerPort } from './modules/auth/index.js';
 import { CandidateReferenceHandlerPort, CandidateService } from './modules/cand/index.js';
 import { CheckInService, PhotoService, loadPhotoKeys } from './modules/chk/index.js';
 import { ExtensionService } from './modules/ext/index.js';
 import { InterviewService, VisitStateReaderPort } from './modules/int/index.js';
+import { NotificationService, loadPushConfig } from './modules/not/index.js';
 import { SettingsService } from './modules/set/index.js';
+import { TimeService } from './modules/time/index.js';
 import {
   ExtensionCountProviderPort,
   VisitLifecycleHandlerPort,
@@ -31,6 +33,7 @@ export const REQUIRED_PORTS: readonly PortRequirement[] = [
   { port: VisitStateReaderPort, minimum: 1 },
   { port: ExtensionCountProviderPort, minimum: 1 },
   { port: VisitLifecycleHandlerPort, minimum: 1 },
+  { port: UserLifecycleHandlerPort, minimum: 1 },
 ];
 
 export interface Container {
@@ -49,6 +52,8 @@ export interface Container {
   readonly extensions: ExtensionService;
   readonly checkIns: CheckInService;
   readonly photos: PhotoService;
+  readonly time: TimeService;
+  readonly notifications: NotificationService;
   shutdown(): Promise<void>;
 }
 
@@ -95,6 +100,22 @@ export function createContainer(
   const photos = new PhotoService({ db, visits, settings, keys: loadPhotoKeys(env) });
   ports.register(VisitLifecycleHandlerPort, photos.lifecycleHandler());
 
+  const time = new TimeService({ interviews, visits });
+  const push = loadPushConfig(env);
+  const notifications = new NotificationService({
+    db,
+    time,
+    interviews,
+    visits,
+    candidates,
+    auth,
+    settings,
+    sender: push.sender,
+    policy: push.policy,
+    publicKey: push.publicKey,
+  });
+  ports.register(UserLifecycleHandlerPort, notifications.lifecycleHandler());
+
   ports.assertComplete(REQUIRED_PORTS);
 
   return {
@@ -113,6 +134,8 @@ export function createContainer(
     extensions,
     checkIns,
     photos,
+    time,
+    notifications,
     shutdown: () => db.destroy(),
   };
 }

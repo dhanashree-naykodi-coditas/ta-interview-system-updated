@@ -177,6 +177,47 @@ export interface PhotoTable {
   expires_at: Timestamp;
 }
 
+export interface PushSubscriptionTable {
+  id: Generated<string>;
+  user_id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  label: string;
+  status: string;
+  created_at: Timestamp;
+  last_success_at: Timestamp | null;
+  last_failure_at: Timestamp | null;
+}
+
+export interface AlertTable {
+  id: Generated<string>;
+  interview_id: string;
+  visit_id: string;
+  effective_end: Timestamp;
+  state: string;
+  recipient_mode: string;
+  created_at: Timestamp;
+  resolved_at: Timestamp | null;
+  acknowledged_by: string | null;
+  acknowledged_at: Timestamp | null;
+}
+
+export interface AlertDeliveryTable {
+  id: Generated<string>;
+  alert_id: string;
+  subscription_id: string | null;
+  user_id: string;
+  state: string;
+  attempts: number;
+  next_attempt_at: Timestamp;
+  lease_until: Timestamp | null;
+  last_status: number | null;
+  last_error: string | null;
+  sent_at: Timestamp | null;
+  created_at: Timestamp;
+}
+
 export interface Database {
   app_user: AppUserTable;
   session: SessionTable;
@@ -191,4 +232,7 @@ export interface Database {
   visit_correction: VisitCorrectionTable;
   extension: ExtensionTable;
   photo: PhotoTable;
+  push_subscription: PushSubscriptionTable;
+  alert: AlertTable;
+  alert_delivery: AlertDeliveryTable;
 }
