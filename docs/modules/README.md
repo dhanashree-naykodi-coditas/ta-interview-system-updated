@@ -9,8 +9,8 @@ Legend: — not started, D draft, R in review, A approved.
 | 0 | AUD | Audit & Activity Logs | A | A | A | A | A | | R |
 | 0 | SET | Settings & Configuration | A | A | A | A | A | | R |
 | 0 | AUTH | Authentication & Access | A | A | A | A | A | | R |
-| 1 | CAND | Candidate Management | A | A | A | A | A | | |
-| 1 | INT | Interview Management | A | A | A | A | A | | |
+| 1 | CAND | Candidate Management | A | A | A | A | A | | R |
+| 1 | INT | Interview Management | A | A | A | A | A | | R |
 | 2 | VIS | Check-out & Visit History | A | A | A | A | A | | |
 | 2 | CHK | Candidate Check-in | A | A | A | A | A | | |
 | 2 | EXT | Time Extension | A | A | A | A | A | | |

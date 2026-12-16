@@ -50,6 +50,7 @@ Every error is `application/problem+json` (RFC 9457), with these members:
 | `invalid_state` | 409 | The action is not allowed in the record's current state; `detail` names it (not expected, not IN, already cancelled …) |
 | `extension_limit_reached` | 409 | Two extensions already used |
 | `duplicate_interview` | 409 | Same candidate, interviewer and start (BR-I-05) |
+| `name_in_use` | 409 | An active interviewer already has this name, ignoring case (added in M2, CR-004) |
 | `candidate_has_open_visit` | 409 | Merge or second check-in blocked (BR-C-02, BR-D-03) |
 | `notice_not_shown` | 409 | Photo upload without the notice tick (BR-P-01) |
 | `payload_too_large`, `unsupported_media_type` | 413, 415 | Photo larger than 1 MB or not JPEG |
