@@ -1,0 +1,374 @@
+/*
+ * Visual foundations (docs/ui-design.md section 3). The Coditas brand fonts (Urbanist, Inter) are
+ * not bundled yet: until the files are supplied, the system font stack is used. The content-security
+ * policy allows only our own origin, so fonts will be self-hosted, never loaded from Google.
+ */
+:root {
+  --text: #171717;
+  --muted: #5b5368;
+  --brand: #9900e6;
+  --brand-dark: #7a00b8;
+  --page: #f5f5f5;
+  --surface: #ffffff;
+  --border: #ebe9ef;
+  --border-input: #8a8199;
+  --focus: #5b0fff;
+  --error-text: #991b1b;
+  --error-bg: #fee2e2;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: 400 1rem/1.6 var(--font);
+  color: var(--text);
+  background: var(--page);
+}
+
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.3;
+  margin: 0 0 0.75rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin: 0 0 0.5rem;
+}
+
+a {
+  color: var(--brand-dark);
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+main:focus {
+  outline: none;
+}
+
+.narrow {
+  max-width: 28rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  padding: 0.5rem 1rem;
+  background: var(--surface);
+  z-index: 20;
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  font-weight: 700;
+}
+
+.app-header nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.app-header nav a {
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  text-decoration: none;
+  color: var(--text);
+}
+
+/* The current page is marked by weight and an underline, not by colour alone. */
+.app-header nav a[aria-current='page'] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+  text-decoration-color: var(--brand);
+}
+
+.who {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border-input);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+button.primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+  font-weight: 600;
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--brand-dark);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+button.link {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-dark);
+  text-decoration: underline;
+}
+
+.field {
+  margin-bottom: 1rem;
+}
+
+.field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-input);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--error-text);
+  border-width: 2px;
+}
+
+.hint,
+.small {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin: 0 0 0.25rem;
+}
+
+.field-error {
+  color: var(--error-text);
+  font-weight: 600;
+  margin: 0.25rem 0 0;
+}
+
+.form-alert {
+  background: var(--error-bg);
+  color: var(--error-text);
+  border-left: 4px solid var(--error-text);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.form-alert p {
+  margin: 0 0 0.5rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0 1rem;
+  align-items: end;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.filters .actions {
+  margin-bottom: 1rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0 0.5rem;
+  border: 1px solid var(--border-input);
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+
+.details pre {
+  margin: 0 0 0.5rem;
+  padding: 0.5rem;
+  background: var(--page);
+  border-radius: 6px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.details p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.skeleton {
+  height: 8rem;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #ebe9ef, #f5f5f5, #ebe9ef);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(23 23 23 / 55%);
+  z-index: 30;
+}
+
+.modal {
+  width: 100%;
+  max-width: 26rem;
+  max-height: 100%;
+  overflow: auto;
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+/* On phones the audit table becomes one card per record (no sideways scrolling). */
+@media (max-width: 640px) {
+  .table-wrap {
+    border: 0;
+    background: none;
+    overflow: visible;
+  }
+
+  table,
+  tbody,
+  tr,
+  td {
+    display: block;
+  }
+
+  thead {
+    position: absolute;
+    left: -9999px;
+  }
+
+  tr {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 0.75rem;
+    padding: 0.5rem;
+  }
+
+  td {
+    border: 0;
+    padding: 0.25rem 0.5rem;
+  }
+
+  .app-header .who {
+    margin-left: 0;
+  }
+}
