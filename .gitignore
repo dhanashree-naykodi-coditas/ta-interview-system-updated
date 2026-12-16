@@ -1,0 +1,37 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Local configuration and secrets: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+vapid*.json
+
+# Data that must never be committed: candidate data, photos, dumps
+*.sql.gz
+*.dump
+backups/
+uploads/
+photos/
+
+# Logs and OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editor settings
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Playwright output
+test-results/
+playwright-report/
