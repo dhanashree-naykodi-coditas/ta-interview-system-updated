@@ -16,8 +16,8 @@ Legend: — not started, D draft, R in review, A approved.
 | 2 | EXT | Time Extension | A | A | A | A | A | | R |
 | 3 | TIME | Interview Time Tracking | A | A | A | A | A | | |
 | 3 | NOT | Notification Management | A | A | A | A | A | | R |
-| 4 | DASH | Dashboard | A | A | A | A | A | | |
-| 4 | PRIV | Privacy & Retention | A | A | A | A | A | | |
+| 4 | DASH | Dashboard | A | A | A | A | A | | R |
+| 4 | PRIV | Privacy & Retention | A | A | A | A | A | | R |
 
 `modules/PLAT/` is not a module: it holds the platform and non-functional tasks and tests (no plan, spec or design; those are `architecture.md` and the ADRs). All module documents were approved at gate G3 on 2026-12-16 (A); designs were reviewed and approved at G4 on 2026-12-16. The review is in [../spec-review.md](../spec-review.md).
 
