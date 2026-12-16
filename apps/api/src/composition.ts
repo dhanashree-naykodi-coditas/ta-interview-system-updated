@@ -9,6 +9,8 @@ import { PortRegistry, type PortRequirement } from './platform/ports.js';
 import { AuthService, UserLifecycleHandlerPort } from './modules/auth/index.js';
 import { CandidateReferenceHandlerPort, CandidateService } from './modules/cand/index.js';
 import { CheckInService, PhotoService, loadPhotoKeys } from './modules/chk/index.js';
+import { DashboardService } from './modules/dash/index.js';
+import { RetentionService } from './modules/priv/index.js';
 import { ExtensionService } from './modules/ext/index.js';
 import { InterviewService, VisitStateReaderPort } from './modules/int/index.js';
 import { NotificationService, loadPushConfig } from './modules/not/index.js';
@@ -54,6 +56,9 @@ export interface Container {
   readonly photos: PhotoService;
   readonly time: TimeService;
   readonly notifications: NotificationService;
+  readonly dashboard: DashboardService;
+  /** Null when `DATABASE_URL_RETENTION` is not set. */
+  readonly retention: RetentionService | null;
   shutdown(): Promise<void>;
 }
 
@@ -115,6 +120,31 @@ export function createContainer(
     publicKey: push.publicKey,
   });
   ports.register(UserLifecycleHandlerPort, notifications.lifecycleHandler());
+  const retentionDb = config.retentionDatabaseUrl ? createDb(config.retentionDatabaseUrl, 3) : null;
+  const retention = retentionDb
+    ? new RetentionService({
+        db,
+        retentionDb,
+        uow,
+        settings,
+        interviews,
+        visits,
+        extensions,
+        notifications,
+        candidates,
+        photos,
+        auth,
+      })
+    : null;
+  const dashboard = new DashboardService({
+    db,
+    interviews,
+    candidates,
+    visits,
+    extensions,
+    notifications,
+    settings,
+  });
 
   ports.assertComplete(REQUIRED_PORTS);
 
@@ -136,6 +166,10 @@ export function createContainer(
     photos,
     time,
     notifications,
-    shutdown: () => db.destroy(),
+    dashboard,
+    retention,
+    shutdown: async () => {
+      await Promise.all([db.destroy(), retentionDb?.destroy()]);
+    },
   };
 }

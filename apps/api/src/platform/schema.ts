@@ -22,6 +22,15 @@ export interface WorkerHeartbeatTable {
   last_seen_at: Timestamp;
 }
 
+export interface RetentionRunTable {
+  id: string;
+  started_at: Timestamp;
+  finished_at: Timestamp | null;
+  outcome: 'running' | 'ok' | 'partial' | 'failed';
+  counts: Generated<Record<string, number>>;
+  error: string | null;
+}
+
 export interface AuditRecordTable {
   id: Generated<string>;
   occurred_at: Timestamp;
@@ -225,6 +234,7 @@ export interface Database {
   audit_record: AuditRecordTable;
   idempotency_record: IdempotencyRecordTable;
   worker_heartbeat: WorkerHeartbeatTable;
+  retention_run: RetentionRunTable;
   candidate: CandidateTable;
   interviewer: InterviewerTable;
   interview: InterviewTable;

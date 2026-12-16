@@ -51,6 +51,7 @@ describe('the assembled server', () => {
         'POST /api/v1/push/subscriptions',
         'POST /api/v1/push/test',
         'GET /api/v1/audit',
+        'GET /api/v1/dashboard/day',
         'GET /api/v1/check-in/expected',
         'GET /api/v1/check-in/search',
         'GET /api/v1/auth/session',

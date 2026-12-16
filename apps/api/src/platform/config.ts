@@ -26,6 +26,11 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: integer(1, 65535, 3000),
   DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//),
+  /** The retention role's connection. Unset: the daily retention run is off (a warning is logged). */
+  DATABASE_URL_RETENTION: z
+    .string()
+    .regex(/^postgres(ql)?:\/\//)
+    .optional(),
   APP_ORIGIN: z.url(),
   TRUST_PROXY: z.string().optional(),
   WEB_ROOT: z.string().min(1).optional(),
@@ -39,6 +44,8 @@ export interface PlatformConfig {
   readonly port: number;
   /** Secret: never log it. */
   readonly databaseUrl: string;
+  /** Secret: never log it. Null when the retention job is not configured. */
+  readonly retentionDatabaseUrl?: string | null | undefined;
   /** Scheme, host and port only. */
   readonly appOrigin: string;
   /** `false`, or the proxy addresses whose `X-Forwarded-*` headers are trusted. */
@@ -74,6 +81,7 @@ export function loadPlatformConfig(env: Record<string, string | undefined>): Pla
     nodeEnv: raw.NODE_ENV,
     port: raw.PORT,
     databaseUrl: raw.DATABASE_URL,
+    retentionDatabaseUrl: raw.DATABASE_URL_RETENTION ?? null,
     appOrigin,
     trustProxy: proxies && proxies.length > 0 ? proxies : false,
     logLevel: raw.LOG_LEVEL,

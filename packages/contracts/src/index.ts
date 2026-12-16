@@ -9,3 +9,4 @@ export * from './visit.js';
 export * from './extension.js';
 export * from './checkin.js';
 export * from './push.js';
+export * from './dashboard.js';

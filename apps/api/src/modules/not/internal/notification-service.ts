@@ -628,6 +628,48 @@ export class NotificationService {
     });
   }
 
+  /** Retention: the alerts of interviews being deleted, with their deliveries (retention role). */
+  async purge(retentionDb: Db, interviewIds: readonly string[]): Promise<{ deleted: number }> {
+    if (interviewIds.length === 0) return { deleted: 0 };
+    return retentionDb.transaction().execute(async (trx) => {
+      const alerts = (
+        await trx
+          .selectFrom('alert')
+          .select('id')
+          .where('interview_id', 'in', [...interviewIds])
+          .execute()
+      ).map((a) => a.id);
+      if (alerts.length === 0) return { deleted: 0 };
+      await trx.deleteFrom('alert_delivery').where('alert_id', 'in', alerts).execute();
+      const result = await trx.deleteFrom('alert').where('id', 'in', alerts).executeTakeFirst();
+      return { deleted: Number(result.numDeletedRows) };
+    });
+  }
+
+  /** The latest alert of each interview, for the dashboard rows (FR-NOT-12). */
+  async alertStatesFor(
+    interviewIds: readonly string[],
+  ): Promise<Map<string, { state: string; recipientMode: string; acknowledged: boolean }>> {
+    if (interviewIds.length === 0) return new Map();
+    const rows = await this.deps.db
+      .selectFrom('alert')
+      .select(['interview_id', 'state', 'recipient_mode', 'acknowledged_at'])
+      .where('interview_id', 'in', [...interviewIds])
+      .orderBy('created_at')
+      .execute();
+    // Ordered oldest first, so the last row of each interview wins.
+    return new Map(
+      rows.map((r) => [
+        r.interview_id,
+        {
+          state: r.state,
+          recipientMode: r.recipient_mode,
+          acknowledged: r.acknowledged_at !== null,
+        },
+      ]),
+    );
+  }
+
   /** The first acknowledgement wins; later ones change nothing. */
   async acknowledge(ctx: TxContext, actor: Actor, alertId: string): Promise<void> {
     const row = await ctx.trx

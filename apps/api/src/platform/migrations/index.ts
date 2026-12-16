@@ -9,6 +9,7 @@ import * as visit from './0007_visit.js';
 import * as extension from './0008_extension.js';
 import * as photo from './0009_photo.js';
 import * as notification from './0010_notification.js';
+import * as retention from './0011_retention.js';
 
 /**
  * Every migration, in order. A module adds its own migration here when it is built. Names sort
@@ -26,4 +27,5 @@ export const migrations: Record<string, Migration> = {
   '0008_extension': extension,
   '0009_photo': photo,
   '0010_notification': notification,
+  '0011_retention': retention,
 };
