@@ -6,9 +6,9 @@ Legend: — not started, D draft, R in review, A approved.
 
 | Wave | Code | Module | plan | spec | design | tasks | tests | research | review |
 |---|---|---|---|---|---|---|---|---|---|
-| 0 | AUD | Audit & Activity Logs | A | A | A | A | A | | |
-| 0 | SET | Settings & Configuration | A | A | A | A | A | | |
-| 0 | AUTH | Authentication & Access | A | A | A | A | A | | |
+| 0 | AUD | Audit & Activity Logs | A | A | A | A | A | | R |
+| 0 | SET | Settings & Configuration | A | A | A | A | A | | R |
+| 0 | AUTH | Authentication & Access | A | A | A | A | A | | R |
 | 1 | CAND | Candidate Management | A | A | A | A | A | | |
 | 1 | INT | Interview Management | A | A | A | A | A | | |
 | 2 | VIS | Check-out & Visit History | A | A | A | A | A | | |

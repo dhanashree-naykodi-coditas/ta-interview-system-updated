@@ -37,7 +37,7 @@ Steps 2 repeats until `listPurgeable` returns nothing or the run's time budget (
 Failure in one step marks the run `partial` or `failed`, logs an `error`, and continues with later independent steps (a failed photo purge must not stop the audit purge). Monitoring (Phase 10) alerts when no `ok` run exists in the last 36 hours.
 
 ## 4. Erasure `candidate erase --id ID --reason TEXT`
-One transaction on the application connection plus the retention connection for the audit scrub:
+**AUD's `scrubPersonalValues` writes no audit row of its own (RV-M1-05), so the erasure command must record `candidate.erased` itself, in the same unit of work.** One transaction on the application connection plus the retention connection for the audit scrub:
 
 1. `CAND.get(id)`; refuse if the candidate has an open visit (`candidate_has_open_visit`) or is already anonymised.
 2. `CHK.deletePhotosForCandidate(tx, id)`.

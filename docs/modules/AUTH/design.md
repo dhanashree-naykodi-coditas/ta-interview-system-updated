@@ -94,3 +94,14 @@ One indexed lookup per request. Hashing costs about 50–100 ms per sign-in (des
 
 ## 10. Alternatives considered
 JWT sessions, third-party identity provider, bcrypt, MFA now (see ADR-0009).
+
+## Implementation notes (M1, 2026-12-16)
+
+Where the built code differs from the design above. Details and reasons are in [review.md](review.md) section 5.
+
+- Route handlers are in `apps/api/src/http/routes/auth.ts`, and the cookie reader and `createAuthenticate` hook are in `apps/api/src/http/auth-hook.ts`; modules may not import `http/`.
+- `authenticate({token, backgroundPoll})` returns the whole session (user, csrf token, `mustChangePassword`, both expiry instants), so `GET /auth/session` needs one query.
+- The command registry is `platform/commands.ts`; the runner is `cli/operator.ts`, which writes the `operator.command` audit row before the command runs. Auth commands are in `modules/auth/internal/commands.ts`.
+- A write with no `Origin` header is accepted when the CSRF token is correct (RV-M1-04).
+- `listUsersForOperator` serves `user list`; it never returns a password hash.
+- `purgeExpiredSessions` exists and is tested; the PRIV retention job calls it, so there is no separate worker task.

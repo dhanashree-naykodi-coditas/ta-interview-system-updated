@@ -27,7 +27,7 @@ PLAT is **not a module**. It is the folder for the foundation tasks and cross-cu
 | T-PLAT-13 | Privacy checks: personal-data field inventory test, retention coverage test, no personal data in logs | NFR-PRIV-01 | T-AUD-01, T-PRIV-03 | TC-PLAT-19 | Todo |
 | T-PLAT-14 | Backup and restore drill, uptime measurement from health checks (executed in Phases 10 to 13) | NFR-REC-01, NFR-AVAIL-01 | T-PLAT-07 | TC-PLAT-20, TC-PLAT-21 | Todo |
 | T-PLAT-15 | Usability check of the check-in path with TA staff (interaction count) and the manual accessibility pass | NFR-USE-01, NFR-USE-02 | T-DASH-09 | TC-PLAT-22, TC-PLAT-14 | Todo |
-| T-PLAT-16 | Serve the built web app from the API container: static files with long-lived caching for hashed assets, `index.html` fallback for client-side routes (not for `/api`), the same security headers; the CSP smoke test runs against a real page (RV-PLAT-04) | NFR-SEC-02, NFR-MNT-01 | T-PLAT-03 | TC-PLAT-04 | Todo |
+| T-PLAT-16 | Serve the built web app from the API container: static files with long-lived caching for hashed assets, `index.html` fallback for client-side routes (not for `/api`), the same security headers; the CSP smoke test runs against a real page (RV-PLAT-04) | NFR-SEC-02, NFR-MNT-01 | T-PLAT-03 | TC-PLAT-04 | Done (M1): `http/web-files.ts`, `WEB_ROOT`; checked against the built image and in a real browser |
 
 ## M0 notes (2026-12-16)
 

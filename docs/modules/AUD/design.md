@@ -72,3 +72,8 @@ Single-row insert in the caller's transaction (negligible). Search uses the inde
 
 ## 11. Alternatives considered
 Audit as log lines only (rejected: can be lost or altered); hash chaining (deferred to OQ-34); a separate audit database (rejected: breaks atomicity). See ADR-0013.
+
+## Implementation notes (M1, 2026-12-16)
+
+- `GET /audit` is registered in `apps/api/src/http/routes/audit.ts`. It logs the names of the filters used and never their values, and writes no audit row of its own.
+- `scrubPersonalValues` does not audit itself; the caller records `candidate.erased` (see [../PRIV/design.md](../PRIV/design.md)).

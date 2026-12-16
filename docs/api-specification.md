@@ -91,7 +91,7 @@ Owner = module that implements it. All endpoints except those marked *public* ne
 |---|---|---|
 | `POST /auth/login` (*public*) | Start a session | Body `username`, `password`. Rate limited. Generic failure. |
 | `POST /auth/logout` | End the session | Also removes this browser's push subscription (ADR-0008). |
-| `GET /auth/session` | Current user, CSRF token, `mustChangePassword` | |
+| `GET /auth/session` | Current user, CSRF token, `mustChangePassword`, `serverTime` (the server's clock, so the browser's idle countdown does not depend on the user's own clock) | |
 | `POST /auth/change-password` | Change own password | Body `currentPassword`, `newPassword`. Ends other sessions. |
 
 ### INT

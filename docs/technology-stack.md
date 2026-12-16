@@ -48,6 +48,7 @@ Taken from the npm registry on 2026-12-15 (`npm view`). **None is installed or t
 | @tanstack/react-query | 5.108.7 | MIT | server state, polling |
 | vite, @vitejs/plugin-react | 8.4.4, 6.3.1 | MIT | build and dev server (dev) |
 | vitest | 5.1.2 | MIT | tests (dev) |
+| @testing-library/react, user-event, dom; jsdom | 16.3.3, 14.6.15, 10.4.2; 31.3.0 | MIT | component tests for the web app (dev). axe-core runs inside them for accessibility rules (contrast is left to the browser tests, which jsdom cannot do) |
 | @playwright/test | 1.66.0 | Apache-2.0 | end-to-end tests (dev) |
 | @axe-core/playwright (with axe-core) | 4.14.1 | **MPL-2.0** | automated accessibility checks (dev only, never shipped) |
 | esbuild | 0.28.2 | MIT | bundles the API, worker and migrate command (dev; it was already a transitive dependency of tsx and vite) |

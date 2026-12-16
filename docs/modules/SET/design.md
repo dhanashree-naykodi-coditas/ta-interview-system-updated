@@ -35,6 +35,7 @@ Validated at start-up by one zod schema. Missing or invalid values stop the proc
 | `PUSH_HOST_ALLOWLIST` | no | Allowed push endpoint host suffixes (default list in security design §5) |
 | `PHOTO_KEYS` | yes | `keyId:base64key` pairs, comma separated; `PHOTO_ACTIVE_KEY_ID` selects the key for new photos |
 | `WORKER_TICK_SECONDS` | no | Worker cycle, default 10 (OQ-24) |
+| `WEB_ROOT` | no | Directory of the built web app, served from the API's origin (T-PLAT-16). Unset: API only. The container image sets it |
 | `LOG_LEVEL` | no | Default `info` |
 | `NODE_ENV` | no | `production` in deployed environments |
 
@@ -86,3 +87,8 @@ No secret is ever stored in `setting`. Environment values are never logged or re
 
 ## 9. Alternatives considered
 A settings screen (not needed for release 1; adds permission questions with a single role); all values in environment variables (settings that operators may want to change would require redeployment).
+
+## Implementation notes (M1, 2026-12-16)
+
+- `setting set` and `setting list` register through `platform/commands.ts`, not through AUTH, because SET may not call AUTH. They are in `modules/set/internal/commands.ts`.
+- `SettingsService.set` returns `{before, after}` so the command can show the change.
