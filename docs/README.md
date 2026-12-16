@@ -20,6 +20,7 @@ This folder is the single source of truth for what the system must do, how it is
 | Module specification review (findings RV-SPEC-nn) | [spec-review.md](spec-review.md) | 6 | v0.1, G3 outcome recorded |
 | Design, security and quality review for G4 (findings RV-G4-nn) | [g4-review.md](g4-review.md) | 7 | **Approved at G4** |
 | Testing strategy | [testing-strategy.md](testing-strategy.md) | 7 and 9 | **Approved at G4** |
+| Phase 9 report, manual checklist, UAT scripts | [testing/phase9-review.md](testing/phase9-review.md) | 9 | Draft; G6 not ready |
 | Implementation plan | [implementation-plan.md](implementation-plan.md) | 7 and 8 | **Approved at G4** |
 | Alert rules and log events | [devops/alert-rules.md](devops/alert-rules.md) | 8 and 10 | Draft, with the M0 review |
 | M0 foundation review (findings RV-PLAT-nn) | [modules/PLAT/review.md](modules/PLAT/review.md) | 8 | In review (G5) |

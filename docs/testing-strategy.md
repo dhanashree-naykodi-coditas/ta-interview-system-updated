@@ -4,6 +4,7 @@
 |---|---|
 | Phase | 7 (planned here), executed in Phases 8, 9 and 11 |
 | Status | v0.1, approved at gate G4 on 2026-12-16 |
+| Phase 9 | First-pass results: [testing/phase9-review.md](testing/phase9-review.md); manual steps: [testing/manual-verification.md](testing/manual-verification.md); UAT: [testing/uat-scripts.md](testing/uat-scripts.md) |
 | Related | [modules/README.md](modules/README.md) · [modules/PLAT/tests.md](modules/PLAT/tests.md) · [traceability.md](traceability.md) · [process/definition-of-ready-done.md](process/definition-of-ready-done.md) |
 | Numbers | 205 test cases across 13 test documents (12 modules plus PLAT), 120 tasks. Levels: integration 97, API 37, UI 30, unit 18, database 10, end-to-end 9, concurrency 5, manual 5, others 6 (counted from the `Level` column; a case with several levels counts once per level). |
 
