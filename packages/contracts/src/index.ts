@@ -5,3 +5,6 @@ export * from './settings.js';
 export * from './auth.js';
 export * from './candidate.js';
 export * from './interview.js';
+export * from './visit.js';
+export * from './extension.js';
+export * from './checkin.js';

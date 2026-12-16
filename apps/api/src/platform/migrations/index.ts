@@ -5,6 +5,9 @@ import * as setting from './0003_setting.js';
 import * as auth from './0004_auth.js';
 import * as candidate from './0005_candidate.js';
 import * as interview from './0006_interview.js';
+import * as visit from './0007_visit.js';
+import * as extension from './0008_extension.js';
+import * as photo from './0009_photo.js';
 
 /**
  * Every migration, in order. A module adds its own migration here when it is built. Names sort
@@ -18,4 +21,7 @@ export const migrations: Record<string, Migration> = {
   '0004_auth': auth,
   '0005_candidate': candidate,
   '0006_interview': interview,
+  '0007_visit': visit,
+  '0008_extension': extension,
+  '0009_photo': photo,
 };

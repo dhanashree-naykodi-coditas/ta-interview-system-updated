@@ -8,18 +8,29 @@ import { createLogger } from './platform/logging.js';
 import { PortRegistry, type PortRequirement } from './platform/ports.js';
 import { AuthService } from './modules/auth/index.js';
 import { CandidateReferenceHandlerPort, CandidateService } from './modules/cand/index.js';
-import { InterviewService } from './modules/int/index.js';
+import { CheckInService, PhotoService, loadPhotoKeys } from './modules/chk/index.js';
+import { ExtensionService } from './modules/ext/index.js';
+import { InterviewService, VisitStateReaderPort } from './modules/int/index.js';
 import { SettingsService } from './modules/set/index.js';
+import {
+  ExtensionCountProviderPort,
+  VisitLifecycleHandlerPort,
+  VisitService,
+} from './modules/vis/index.js';
 import { UnitOfWork } from './platform/unit-of-work.js';
 
 /**
  * Ports that must have at least this many implementations before the process starts. Each module's
  * wiring adds its entries here when it is built (CandidateReferenceHandler: 2, VisitLifecycleHandler:
  * 2, VisitStateReader: 1, ExtensionCountProvider: 1, UserLifecycleHandler: 1; docs/spec-review.md
- * section 3). CandidateReferenceHandler has one (INT) until VIS adds the second.
+ * section 3). CandidateReferenceHandler (INT, VIS) and VisitStateReader (VIS) are wired now;
+ * ExtensionCountProvider (EXT) and VisitLifecycleHandler (CHK; NOT adds the second) too.
  */
 export const REQUIRED_PORTS: readonly PortRequirement[] = [
-  { port: CandidateReferenceHandlerPort, minimum: 1 },
+  { port: CandidateReferenceHandlerPort, minimum: 2 },
+  { port: VisitStateReaderPort, minimum: 1 },
+  { port: ExtensionCountProviderPort, minimum: 1 },
+  { port: VisitLifecycleHandlerPort, minimum: 1 },
 ];
 
 export interface Container {
@@ -34,6 +45,10 @@ export interface Container {
   readonly auth: AuthService;
   readonly candidates: CandidateService;
   readonly interviews: InterviewService;
+  readonly visits: VisitService;
+  readonly extensions: ExtensionService;
+  readonly checkIns: CheckInService;
+  readonly photos: PhotoService;
   shutdown(): Promise<void>;
 }
 
@@ -70,7 +85,15 @@ export function createContainer(
   const auth = new AuthService({ db, uow, settings, ports });
   const candidates = new CandidateService({ db, ports });
   const interviews = new InterviewService({ db, ports, candidates });
+  const visits = new VisitService({ db, ports, interviews });
   ports.register(CandidateReferenceHandlerPort, interviews.candidateReferenceHandler());
+  ports.register(CandidateReferenceHandlerPort, visits.candidateReferenceHandler());
+  ports.register(VisitStateReaderPort, visits.stateReader());
+  const extensions = new ExtensionService({ db, interviews, visits });
+  ports.register(ExtensionCountProviderPort, extensions.countProvider());
+  const checkIns = new CheckInService({ candidates, interviews, visits, settings });
+  const photos = new PhotoService({ db, visits, settings, keys: loadPhotoKeys(env) });
+  ports.register(VisitLifecycleHandlerPort, photos.lifecycleHandler());
 
   ports.assertComplete(REQUIRED_PORTS);
 
@@ -86,6 +109,10 @@ export function createContainer(
     auth,
     candidates,
     interviews,
+    visits,
+    extensions,
+    checkIns,
+    photos,
     shutdown: () => db.destroy(),
   };
 }

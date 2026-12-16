@@ -125,6 +125,58 @@ export interface InterviewTable {
   version: Generated<number>;
 }
 
+export interface VisitTable {
+  id: string;
+  interview_id: string;
+  candidate_id: string;
+  checked_in_at: Timestamp;
+  checked_in_by: string;
+  checked_out_at: Nullable<Date>;
+  checked_out_by: Nullable<string>;
+  notice_shown: Generated<boolean>;
+  early_confirmed: Generated<boolean>;
+  late_minutes: Generated<number>;
+  voided_at: Nullable<Date>;
+  voided_by: Nullable<string>;
+  void_reason: Nullable<string>;
+  created_at: Timestamp;
+  version: Generated<number>;
+}
+
+export interface VisitCorrectionTable {
+  id: string;
+  visit_id: string;
+  corrected_by: string;
+  corrected_at: Timestamp;
+  kind: string;
+  reason: string;
+  before: unknown;
+  after: unknown;
+}
+
+export interface ExtensionTable {
+  id: string;
+  interview_id: string;
+  seq: number;
+  extended_by: string;
+  extended_at: Timestamp;
+  old_end: Timestamp;
+  new_end: Timestamp;
+  reason: string | null;
+}
+
+export interface PhotoTable {
+  visit_id: string;
+  content_type: string;
+  ciphertext: Buffer;
+  nonce: Buffer;
+  key_id: string;
+  size_bytes: number;
+  created_by: string;
+  created_at: Timestamp;
+  expires_at: Timestamp;
+}
+
 export interface Database {
   app_user: AppUserTable;
   session: SessionTable;
@@ -135,4 +187,8 @@ export interface Database {
   candidate: CandidateTable;
   interviewer: InterviewerTable;
   interview: InterviewTable;
+  visit: VisitTable;
+  visit_correction: VisitCorrectionTable;
+  extension: ExtensionTable;
+  photo: PhotoTable;
 }

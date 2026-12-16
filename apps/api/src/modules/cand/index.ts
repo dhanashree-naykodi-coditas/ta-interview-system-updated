@@ -7,4 +7,10 @@ export {
   type CandidateReferenceHandler,
   type CandidateServiceDeps,
 } from './internal/candidate-service.js';
-export { nameKey, normaliseEmail, normalisePhone } from './internal/normalise.js';
+export {
+  maskEmail,
+  maskPhone,
+  nameKey,
+  normaliseEmail,
+  normalisePhone,
+} from './internal/normalise.js';

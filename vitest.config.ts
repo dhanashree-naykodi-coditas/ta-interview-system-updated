@@ -15,6 +15,9 @@ export default defineConfig({
     setupFiles: ['apps/web/test/support/setup.ts'],
     testTimeout: 20_000,
     hookTimeout: 60_000,
-    pool: 'forks',
+    // Threads, not forks: on Windows a forked worker sometimes died as it started (exit code
+    // 0xC0000409, in a different test file each time), about one run in three. Five full runs on
+    // threads were clean. The cause is not understood (docs/modules/VIS/review.md, RV-M3-07).
+    pool: 'threads',
   },
 });
