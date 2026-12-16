@@ -6,3 +6,11 @@ export {
   type RetentionServiceDeps,
   type TickResult,
 } from './internal/retention-service.js';
+export {
+  PrivacyService,
+  type AccessExport,
+  type ErasureSummary,
+  type OperatorRef,
+  type PrivacyServiceDeps,
+} from './internal/privacy-service.js';
+export { registerPrivacyCommands } from './internal/commands.js';

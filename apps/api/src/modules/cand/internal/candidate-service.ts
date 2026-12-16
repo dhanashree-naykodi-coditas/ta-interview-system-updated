@@ -465,6 +465,17 @@ export class CandidateService {
     }
   }
 
+  /** Records that were merged into this one and not yet erased: erasure covers them too. */
+  async listMergedInto(id: string): Promise<string[]> {
+    const rows = await this.deps.db
+      .selectFrom('candidate')
+      .select('id')
+      .where('merged_into_id', '=', id)
+      .where('anonymised_at', 'is', null)
+      .execute();
+    return rows.map((r) => r.id);
+  }
+
   /** Ids of candidates created before `cutoff`, oldest first: the retention job's starting list. */
   async listCreatedBefore(cutoff: Date, limit: number): Promise<string[]> {
     const rows = await this.deps.db

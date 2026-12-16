@@ -265,8 +265,20 @@ describe('dry run and the schedule (TC-PRIV-02, 05)', () => {
   });
 });
 
-describe('the retention role (TC-PRIV-06)', () => {
-  it('can delete what it purges but cannot create or change a candidate', async () => {
+describe('the retention role (TC-PRIV-06, RV-M5-02)', () => {
+  it('cannot read candidate contact details or names', async () => {
+    for (const column of ['email', 'phone', 'full_name']) {
+      await expect(
+        retentionDb
+          .selectFrom('candidate')
+          .select(column as 'email')
+          .limit(1)
+          .execute(),
+      ).rejects.toThrow(/permission denied/i);
+    }
+  });
+
+  it('cannot create or change a candidate', async () => {
     await expect(
       retentionDb
         .updateTable('candidate')

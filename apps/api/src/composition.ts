@@ -10,7 +10,7 @@ import { AuthService, UserLifecycleHandlerPort } from './modules/auth/index.js';
 import { CandidateReferenceHandlerPort, CandidateService } from './modules/cand/index.js';
 import { CheckInService, PhotoService, loadPhotoKeys } from './modules/chk/index.js';
 import { DashboardService } from './modules/dash/index.js';
-import { RetentionService } from './modules/priv/index.js';
+import { PrivacyService, RetentionService } from './modules/priv/index.js';
 import { ExtensionService } from './modules/ext/index.js';
 import { InterviewService, VisitStateReaderPort } from './modules/int/index.js';
 import { NotificationService, loadPushConfig } from './modules/not/index.js';
@@ -59,6 +59,8 @@ export interface Container {
   readonly dashboard: DashboardService;
   /** Null when `DATABASE_URL_RETENTION` is not set. */
   readonly retention: RetentionService | null;
+  /** Null when `DATABASE_URL_RETENTION` is not set (erasure needs the retention role). */
+  readonly privacy: PrivacyService | null;
   shutdown(): Promise<void>;
 }
 
@@ -136,6 +138,18 @@ export function createContainer(
         auth,
       })
     : null;
+  const privacy = retentionDb
+    ? new PrivacyService({
+        db,
+        retentionDb,
+        uow,
+        candidates,
+        interviews,
+        visits,
+        extensions,
+        photos,
+      })
+    : null;
   const dashboard = new DashboardService({
     db,
     interviews,
@@ -168,6 +182,7 @@ export function createContainer(
     notifications,
     dashboard,
     retention,
+    privacy,
     shutdown: async () => {
       await Promise.all([db.destroy(), retentionDb?.destroy()]);
     },

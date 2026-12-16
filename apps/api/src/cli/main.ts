@@ -3,6 +3,7 @@ import { createInterface } from 'node:readline/promises';
 import { createContainer } from '../composition.js';
 import { registerAuthCommands } from '../modules/auth/index.js';
 import { registerPushCommands } from '../modules/not/index.js';
+import { registerPrivacyCommands } from '../modules/priv/index.js';
 import { registerSettingsCommands } from '../modules/set/index.js';
 import { describeError } from '../platform/errors.js';
 import { CommandRegistry } from '../platform/commands.js';
@@ -17,6 +18,9 @@ const registry = new CommandRegistry();
 registerAuthCommands(registry, { auth: container.auth });
 registerSettingsCommands(registry, { settings: container.settings, uow: container.uow });
 registerPushCommands(registry);
+if (container.privacy) {
+  registerPrivacyCommands(registry, { privacy: container.privacy, retention: container.retention });
+}
 
 const terminal = createInterface({ input: process.stdin, output: process.stderr });
 let exitCode: number;

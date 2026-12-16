@@ -139,6 +139,17 @@ export class PhotoService {
     };
   }
 
+  /** Which of these visits have a photo, for the access export (the bytes are never exported). */
+  async existsFor(visitIds: readonly string[]): Promise<Set<string>> {
+    if (visitIds.length === 0) return new Set();
+    const rows = await this.deps.db
+      .selectFrom('photo')
+      .select('visit_id')
+      .where('visit_id', 'in', [...visitIds])
+      .execute();
+    return new Set(rows.map((r) => r.visit_id));
+  }
+
   /** Erasure: every photo of the candidate's visits. */
   async deleteForCandidate(
     ctx: TxContext,
