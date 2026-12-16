@@ -1,0 +1,21 @@
+# Local development database only (docs/technology-stack.md section 6). Not a production definition.
+# The port is deliberately not 5432/5433 so it never collides with a PostgreSQL installed on the machine.
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: ta-interview-postgres
+    environment:
+      POSTGRES_PASSWORD: ta_dev_admin_only
+    ports:
+      - '127.0.0.1:55432:5432'
+    volumes:
+      - ta_pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - ./db/roles.sql:/opt/ta/roles.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d ta_interview']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  ta_pgdata:

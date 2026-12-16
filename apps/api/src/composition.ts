@@ -1,0 +1,72 @@
+import type { Logger } from 'pino';
+import { DbClock, type Clock } from './platform/clock.js';
+import { loadPlatformConfig, type PlatformConfig } from './platform/config.js';
+import { createDb, type Db } from './platform/db.js';
+import { describeError } from './platform/errors.js';
+import { EventBus } from './platform/events.js';
+import { createLogger } from './platform/logging.js';
+import { PortRegistry, type PortRequirement } from './platform/ports.js';
+import { UnitOfWork } from './platform/unit-of-work.js';
+
+/**
+ * Ports that must have at least this many implementations before the process starts. Each module's
+ * wiring adds its entries here when it is built (CandidateReferenceHandler: 2, VisitLifecycleHandler:
+ * 2, VisitStateReader: 1, ExtensionCountProvider: 1, UserLifecycleHandler: 1; docs/spec-review.md
+ * section 3). Empty until the first of those modules exists.
+ */
+export const REQUIRED_PORTS: readonly PortRequirement[] = [];
+
+export interface Container {
+  readonly config: PlatformConfig;
+  readonly logger: Logger;
+  readonly db: Db;
+  readonly clock: Clock;
+  readonly bus: EventBus;
+  readonly ports: PortRegistry;
+  readonly uow: UnitOfWork;
+  shutdown(): Promise<void>;
+}
+
+export interface ContainerOverrides {
+  readonly clock?: Clock;
+  readonly logDestination?: { write(chunk: string): void };
+}
+
+/**
+ * The composition root: the one place that builds the object graph (ADR-0002). The API process, the
+ * worker and the operator tool each call it, then add their own entry points. Modules register their
+ * ports here as they are built; a missing implementation stops start-up rather than failing later.
+ */
+export function createContainer(
+  env: Record<string, string | undefined>,
+  overrides: ContainerOverrides = {},
+): Container {
+  const config = loadPlatformConfig(env);
+  const logger = createLogger({
+    level: config.logLevel,
+    ...(overrides.logDestination ? { destination: overrides.logDestination } : {}),
+  });
+  const db = createDb(config.databaseUrl, config.dbPoolMax);
+  const clock = overrides.clock ?? new DbClock();
+  const bus = new EventBus((error, event) => {
+    logger.error(
+      { event: 'event.subscriber_failed', type: event.type, err: describeError(error) },
+      'event subscriber failed',
+    );
+  });
+  const ports = new PortRegistry();
+  const uow = new UnitOfWork(db, clock, bus);
+
+  ports.assertComplete(REQUIRED_PORTS);
+
+  return {
+    config,
+    logger,
+    db,
+    clock,
+    bus,
+    ports,
+    uow,
+    shutdown: () => db.destroy(),
+  };
+}

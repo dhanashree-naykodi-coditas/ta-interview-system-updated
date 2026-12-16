@@ -1,0 +1,8 @@
+node_modules
+dist
+build
+coverage
+package-lock.json
+docs
+tools/check_docs.py
+apps/api/test/fixtures
