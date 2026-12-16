@@ -12,6 +12,7 @@ import { DashboardPage } from './pages/DashboardPage.js';
 import { InterviewDetailPage } from './pages/InterviewDetailPage.js';
 import { InterviewFormPage } from './pages/InterviewFormPage.js';
 import { InterviewersPage } from './pages/InterviewersPage.js';
+import { NotificationsPage } from './pages/NotificationsPage.js';
 import { NotFoundPage } from './pages/NotFoundPage.js';
 import { SignInPage } from './pages/SignInPage.js';
 import { SessionProvider, type SessionProviderProps } from './session/SessionProvider.js';
@@ -56,6 +57,7 @@ export function AppRoutes() {
         <Route path="/interviews/new" element={<InterviewFormPage />} />
         <Route path="/interviews/:id" element={<InterviewDetailPage />} />
         <Route path="/interviewers" element={<InterviewersPage />} />
+        <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/audit" element={<AuditPage />} />
         <Route path="/change-password" element={<ChangePasswordPage />} />
         <Route path="*" element={<NotFoundPage />} />

@@ -1,3 +1,4 @@
+import { currentEndpoint } from '../push.js';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { SessionView } from '@ta/contracts';
@@ -99,7 +100,8 @@ export function SessionProvider({
 
   const signOut = useCallback(async () => {
     try {
-      await api.post('/api/v1/auth/logout');
+      const pushEndpoint = await currentEndpoint();
+      await api.post('/api/v1/auth/logout', pushEndpoint ? { pushEndpoint } : undefined);
     } catch {
       // The cookie may already be gone; the browser is signed out either way.
     }

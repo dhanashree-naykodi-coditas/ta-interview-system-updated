@@ -50,6 +50,11 @@ export default tseslint.config(
     },
   },
   {
+    // The service worker runs in its own scope (docs/modules/NOT/design.md section 8).
+    files: ['apps/web/public/sw.js'],
+    languageOptions: { sourceType: 'script', globals: { ...globals.serviceworker } },
+  },
+  {
     files: ['apps/web/**/*.{ts,tsx}'],
     languageOptions: { globals: { ...globals.browser } },
   },

@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router';
+import { AcknowledgeFromLink } from './AcknowledgeFromLink.js';
 import { SessionDialogs } from '../session/SessionDialogs.js';
 import { useSession } from '../session/context.js';
 
@@ -23,6 +24,7 @@ export function Layout() {
             <NavLink to="/visits">Visit history</NavLink>
             <NavLink to="/candidates">Candidates</NavLink>
             <NavLink to="/interviewers">Interviewers</NavLink>
+            <NavLink to="/notifications">Alerts</NavLink>
             <NavLink to="/audit">Audit log</NavLink>
           </nav>
         )}
@@ -34,6 +36,7 @@ export function Layout() {
         </div>
       </header>
       <main id="main" tabIndex={-1}>
+        <AcknowledgeFromLink />
         <Outlet />
       </main>
       <SessionDialogs />
