@@ -19,6 +19,7 @@
     "deps:check": "depcruise apps packages --config .dependency-cruiser.cjs",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:perf": "vitest run --config vitest.perf.config.ts",
     "build": "npm run build --workspaces --if-present",
     "audit:runtime": "npm audit --omit=dev --audit-level=high",
     "licences": "node tools/licence-check.mjs",
