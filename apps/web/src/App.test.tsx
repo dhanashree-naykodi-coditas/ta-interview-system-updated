@@ -108,7 +108,9 @@ describe('a session that ends while a page is open (EC-SEC-01, F11)', () => {
     expired = true;
     await userEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
     const dialog = await screen.findByRole('dialog', { name: 'Sign in again' });
-    expect(document.activeElement).toBe(within(dialog).getByLabelText('Password'));
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(within(dialog).getByLabelText('Password')),
+    );
   });
 
   it('cannot be dismissed with Escape, and keeps Tab inside the dialog', async () => {
@@ -188,8 +190,10 @@ describe('idle warning (TC-AUTH-20, WCAG 2.2.1)', () => {
     const { container } = renderApp('/');
     const dialog = await screen.findByRole('dialog', { name: 'You are about to be signed out' });
     expect(dialog.textContent).toMatch(/inactive/i);
-    expect(document.activeElement).toBe(
-      within(dialog).getByRole('button', { name: 'Stay signed in' }),
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(
+        within(dialog).getByRole('button', { name: 'Stay signed in' }),
+      ),
     );
     await expectNoAxeViolations(container);
     await userEvent.click(within(dialog).getByRole('button', { name: 'Stay signed in' }));

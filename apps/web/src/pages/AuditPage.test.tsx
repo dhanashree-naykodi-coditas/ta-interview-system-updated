@@ -76,6 +76,20 @@ describe('with data', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('labels every cell with its column, so a phone-sized card still says what each value is', async () => {
+    setup(() => json(200, { items: [record(0)], nextCursor: null }));
+    renderApp('/audit');
+    const table = await screen.findByRole('table', { name: 'Audit log' });
+    const headings = within(table)
+      .getAllByRole('columnheader')
+      .map((h) => h.textContent);
+    const cells = [...table.querySelectorAll('tbody td')];
+    expect(cells.map((c) => c.getAttribute('data-label'))).toEqual(
+      headings.slice(headings.length - cells.length),
+    );
+    expect(cells).toHaveLength(headings.length);
+  });
+
   it('puts before and after behind a labelled disclosure, as text', async () => {
     setup(() => json(200, { items: [record(0)], nextCursor: null }));
     renderApp('/audit');

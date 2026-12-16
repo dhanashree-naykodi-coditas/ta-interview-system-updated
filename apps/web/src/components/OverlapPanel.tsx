@@ -14,11 +14,13 @@ export function OverlapPanel({
   zone,
   busy,
   onConfirm,
+  confirmLabel = 'Save anyway',
 }: {
   matches: readonly OverlapMatch[];
   zone: string;
   busy: boolean;
   onConfirm: () => void;
+  confirmLabel?: string;
 }) {
   return (
     <section className="panel" role="region" aria-label="Overlapping interviews">
@@ -29,7 +31,7 @@ export function OverlapPanel({
         ))}
       </ul>
       <button type="button" onClick={onConfirm} disabled={busy}>
-        Save anyway
+        {confirmLabel}
       </button>
     </section>
   );

@@ -5,6 +5,8 @@ import { AuditPage } from './pages/AuditPage.js';
 import { CandidateDetailPage } from './pages/CandidateDetailPage.js';
 import { CandidateFormPage } from './pages/CandidateFormPage.js';
 import { CandidatesPage } from './pages/CandidatesPage.js';
+import { CheckInPage } from './pages/CheckInPage.js';
+import { VisitHistoryPage } from './pages/VisitHistoryPage.js';
 import { ChangePasswordPage } from './pages/ChangePasswordPage.js';
 import { DashboardPage } from './pages/DashboardPage.js';
 import { InterviewDetailPage } from './pages/InterviewDetailPage.js';
@@ -46,6 +48,8 @@ export function AppRoutes() {
       <Route path="/sign-in" element={<SignInPage />} />
       <Route element={<RequireSession />}>
         <Route path="/" element={<DashboardPage />} />
+        <Route path="/check-in" element={<CheckInPage />} />
+        <Route path="/visits" element={<VisitHistoryPage />} />
         <Route path="/candidates" element={<CandidatesPage />} />
         <Route path="/candidates/new" element={<CandidateFormPage />} />
         <Route path="/candidates/:id" element={<CandidateDetailPage />} />

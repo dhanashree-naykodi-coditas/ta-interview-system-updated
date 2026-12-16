@@ -51,6 +51,8 @@ export interface ApiClient {
   get<T>(path: string, options?: RequestOptions): Promise<T>;
   post<T = undefined>(path: string, body?: unknown, options?: RequestOptions): Promise<T>;
   patch<T>(path: string, body: unknown, options?: RequestOptions): Promise<T>;
+  /** Sends raw bytes, for the photo upload. */
+  putBytes(path: string, body: Blob, contentType: string): Promise<void>;
 }
 
 const SERVER_MESSAGE = 'The server could not be reached. Try again in a moment.';
@@ -91,16 +93,17 @@ async function toError(response: Response): Promise<ApiError> {
 
 export function createApiClient(options: ApiClientOptions): ApiClient {
   async function send<T>(
-    method: 'GET' | 'POST' | 'PATCH',
+    method: 'GET' | 'POST' | 'PATCH' | 'PUT',
     path: string,
     body: unknown,
     request: RequestOptions | undefined,
+    raw?: { type: string },
   ): Promise<T> {
     const headers = new Headers({ accept: 'application/json' });
     const csrf = options.getCsrfToken();
     if (method !== 'GET') {
       if (csrf) headers.set('x-csrf-token', csrf);
-      headers.set('content-type', 'application/json');
+      headers.set('content-type', raw?.type ?? 'application/json');
       if (request?.idempotencyKey) headers.set('idempotency-key', request.idempotencyKey);
     }
     const background = method === 'GET' && request?.background === true;
@@ -112,7 +115,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
         method,
         credentials: 'same-origin',
         headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined ? undefined : raw ? (body as Blob) : JSON.stringify(body),
       });
     } catch {
       throw new ApiError('network', 0, NETWORK_MESSAGE);
@@ -132,5 +135,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     get: (path, request) => send('GET', path, undefined, request),
     post: (path, body, request) => send('POST', path, body ?? {}, request),
     patch: (path, body, request) => send('PATCH', path, body, request),
+    putBytes: (path, body, contentType) =>
+      send<undefined>('PUT', path, body, undefined, { type: contentType }),
   };
 }

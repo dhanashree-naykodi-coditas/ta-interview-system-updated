@@ -228,6 +228,9 @@ export function CandidateDetailPage() {
               <Link className="button" to={`/interviews/new?candidateId=${data.id}`}>
                 Schedule an interview
               </Link>
+              <Link className="button" to={`/visits?candidateId=${data.id}`}>
+                Visit history
+              </Link>
               <MergePanel candidate={data} />
             </div>
           )}

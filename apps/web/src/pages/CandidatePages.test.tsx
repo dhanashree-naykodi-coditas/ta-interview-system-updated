@@ -164,6 +164,16 @@ describe('creating (TC-CAND-12)', () => {
 });
 
 describe('the candidate page (TC-CAND-12)', () => {
+  it("links to this candidate's visit history", async () => {
+    api({ 'GET /api/v1/candidates/c-1': () => json(200, view()) });
+    renderApp('/candidates/c-1');
+    await screen.findByRole('heading', { level: 1, name: 'Asha Rao' });
+    const hrefs = screen
+      .getAllByRole('link', { name: /visit history/i })
+      .map((l) => l.getAttribute('href'));
+    expect(hrefs).toContain('/visits?candidateId=c-1');
+  });
+
   it('shows the record and its interviews, with no axe violations', async () => {
     api({
       'GET /api/v1/candidates/c-1': () => json(200, view()),

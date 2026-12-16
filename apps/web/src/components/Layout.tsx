@@ -18,7 +18,9 @@ export function Layout() {
             <NavLink to="/" end>
               Dashboard
             </NavLink>
+            <NavLink to="/check-in">Check in</NavLink>
             <NavLink to="/interviews/new">New interview</NavLink>
+            <NavLink to="/visits">Visit history</NavLink>
             <NavLink to="/candidates">Candidates</NavLink>
             <NavLink to="/interviewers">Interviewers</NavLink>
             <NavLink to="/audit">Audit log</NavLink>

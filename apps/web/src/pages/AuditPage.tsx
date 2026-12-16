@@ -50,26 +50,28 @@ function formatTime(iso: string, timeZone: string): string {
   }
 }
 
+const COLUMNS = ['When', 'Who', 'Action', 'Target', 'Reason', 'Details'] as const;
+
 function RecordRow({ record, timeZone }: { record: AuditRecordView; timeZone: string }) {
   const [open, setOpen] = useState(false);
   const show = (value: unknown) =>
     value === null || value === undefined ? 'nothing' : JSON.stringify(value, null, 2);
   return (
     <tr>
-      <td>
+      <td data-label="When">
         <time dateTime={record.occurredAt}>{formatTime(record.occurredAt, timeZone)}</time>
       </td>
-      <td>
+      <td data-label="Who">
         {record.actorLabel} <span className="tag">{ACTOR_TYPE_LABEL[record.actorType]}</span>
       </td>
-      <td>
+      <td data-label="Action">
         <code>{record.action}</code>
       </td>
-      <td>
+      <td data-label="Target">
         {record.targetType} <code>{record.targetId}</code>
       </td>
-      <td>{record.reason ?? ''}</td>
-      <td>
+      <td data-label="Reason">{record.reason ?? ''}</td>
+      <td data-label="Details">
         <button type="button" className="link" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? 'Hide details' : 'Show details'}
         </button>
@@ -232,7 +234,7 @@ export function AuditPage() {
               <caption className="visually-hidden">Audit log</caption>
               <thead>
                 <tr>
-                  {['When', 'Who', 'Action', 'Target', 'Reason', 'Details'].map((heading) => (
+                  {COLUMNS.map((heading) => (
                     <th key={heading} scope="col">
                       {heading}
                     </th>

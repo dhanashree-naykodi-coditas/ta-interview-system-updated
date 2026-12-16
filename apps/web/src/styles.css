@@ -225,6 +225,20 @@ button.link {
   margin: 0 0 0.5rem;
 }
 
+/* A result that went well: a calm box, never the red of an error (docs/ui-design.md section 7). */
+.status-ok {
+  background: #eef7f0;
+  color: var(--text, #171717);
+  border-left: 4px solid var(--ok, #1a6b2e);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.status-ok p {
+  margin: 0 0 0.5rem;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -366,6 +380,13 @@ th {
   td {
     border: 0;
     padding: 0.25rem 0.5rem;
+  }
+
+  /* The header row is hidden on a phone, so each value carries its own column name. */
+  td[data-label]::before,
+  tbody th[data-label]::before {
+    content: attr(data-label) ': ';
+    font-weight: 600;
   }
 
   .app-header .who {

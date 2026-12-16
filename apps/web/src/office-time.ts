@@ -76,3 +76,8 @@ export function fromInputParts(date: string, time: string, timeZone: string): st
   }
   return new Date(guess).toISOString();
 }
+
+/** "1 minute", "20 minutes": a count with its unit in the right number. */
+export function minutesText(count: number): string {
+  return `${count} ${count === 1 ? 'minute' : 'minutes'}`;
+}

@@ -14,6 +14,7 @@ import { LoadError } from '../components/LoadError.js';
 import { Modal } from '../components/Modal.js';
 import { OverlapPanel } from '../components/OverlapPanel.js';
 import { SelectField } from '../components/SelectField.js';
+import { VisitPanel } from '../components/VisitPanel.js';
 import { WhenFields, type WhenValues } from '../components/WhenFields.js';
 import { useIntentKey } from '../hooks.js';
 import { errorFor, failureText, overlapsOf } from '../interview-errors.js';
@@ -501,6 +502,14 @@ export function InterviewDetailPage() {
           ) : null}
         </dl>
       )}
+
+      {!editing ? (
+        <VisitPanel
+          interview={data}
+          candidateName={candidateName}
+          interviewerName={interviewerName}
+        />
+      ) : null}
 
       {open && !editing ? (
         <div className="actions">
