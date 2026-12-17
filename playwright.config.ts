@@ -13,6 +13,7 @@ const baseURL = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:3200';
 
 export default defineConfig({
   testDir: 'e2e',
+  globalSetup: './e2e/support/global-setup.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
@@ -20,7 +21,18 @@ export default defineConfig({
   use: { baseURL, trace: 'retain-on-failure', permissions: [], serviceWorkers: 'allow' },
   projects: [
     { name: 'api', testMatch: /.*\.api\.spec\.ts/ },
-    { name: 'chromium', testIgnore: /.*\.api\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'chromium',
+      testIgnore: /.*\.api\.spec\.ts/,
+      use: {
+        ...devices['Desktop Chrome'],
+        // A fake camera and an automatic "allow", so the photo path runs with no hardware.
+        permissions: ['camera'],
+        launchOptions: {
+          args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+        },
+      },
+    },
     { name: 'firefox', testIgnore: /.*\.api\.spec\.ts/, use: { ...devices['Desktop Firefox'] } },
     { name: 'webkit', testIgnore: /.*\.api\.spec\.ts/, use: { ...devices['Desktop Safari'] } },
   ],
@@ -36,6 +48,9 @@ export default defineConfig({
           PORT: '3200',
           APP_ORIGIN: baseURL,
           LOG_LEVEL: 'warn',
+          WEB_ROOT: 'apps/web/dist',
+          // Development-only photo key, the same documented value as .env.example.
+          PHOTO_KEYS: 'dev1:QM6TGJCgYUR4gqAawk9FMPWgbKMbXlkgGSZnAPiGIpA=',
           DATABASE_URL:
             process.env.DATABASE_URL ?? 'postgres://ta_app:ta_dev_app@127.0.0.1:55432/ta_interview',
         },
