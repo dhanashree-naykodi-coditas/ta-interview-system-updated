@@ -27,6 +27,8 @@ npm run cli --workspace apps/api -- user create --username ta.two --name "TA Two
 ```
 Open `http://localhost:3000` (localhost counts as a secure origin, so camera and push work without HTTPS). Use made-up candidate names and `@example.test` addresses only.
 
+> Partly covered by the Chromium specs in `e2e/day.spec.ts` (fake camera, no real hardware): MV-10, MV-11 and the screen checks in section C for Chromium only. Run them by hand on the browsers the TA team actually uses.
+
 ## A. Push alerts (the key requirement: alerts with the dashboard closed)
 
 | ID | Check | Steps | Expected | Req. | Result | Who | Browser | Date |

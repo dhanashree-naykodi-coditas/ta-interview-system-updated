@@ -4,7 +4,7 @@
 |---|---|
 | Phase | 9, first pass |
 | Date | 2026-12-16 |
-| Status | **G6 is not ready.** Automated checks that need no downloads are done and green; browser, security-scanner, image and manual checks are still to do (section 6) |
+| Status | **G6 is not ready.** API-level and Chromium browser checks are done and green; Firefox, the security scanner, the image rescan and the manual checks are still to do (section 6) |
 | Related | [../testing-strategy.md](../testing-strategy.md) · [manual-verification.md](manual-verification.md) · [uat-scripts.md](uat-scripts.md) · [../traceability.md](../traceability.md) |
 
 Written and run by one author, who also wrote the code, so the evidence is kept visible: commands, counts and the numbers below. Reviewer: the owner (DEC-37).
@@ -15,6 +15,7 @@ Written and run by one author, who also wrote the code, so the evidence is kept 
 |---|---|---|
 | System test over HTTP: real sign-in, session cookie, CSRF, idempotency keys, worker tick, fake push service | `apps/api/test/system/system.test.ts` | 14 tests pass |
 | Performance check at the agreed volume (200 interviews, 20 users) | `apps/api/test/perf/dashboard-load.perf.ts`, run with `npm run test:perf` (on demand, not in `npm run ci`) | passes, numbers in section 3 |
+| Browser end-to-end specs in Chromium with a fake camera: first sign-in and forced password change, check-in, extension, check-out, history, optional photo, wrong password; axe check at each state | `e2e/day.spec.ts`, run with `npx playwright test --project=api --project=chromium` (needs `npm run build` and `npm run db:up`; applies migrations first) | 3 browser and 3 API specs pass, twice in a row |
 | Manual checklist (real browsers, camera, push, failure drills) | [manual-verification.md](manual-verification.md) | written, **not run** |
 | UAT scripts for TA staff | [uat-scripts.md](uat-scripts.md) | written, **not run** |
 
@@ -78,19 +79,20 @@ No product defect was found by the new tests.
 | ID | Severity | Finding | State |
 |---|---|---|---|
 | RV-P9-01 | Low | Extension-limit assertions in the system test were too loose to tell a clean refusal from a database error | Fixed |
-| RV-P9-02 | **Medium** | The real-browser end-to-end suite has not been run: the Playwright browsers are not installed (a download) and only a smoke spec exists | Open; needs your OK to download |
+| RV-P9-02 | Medium | Browser end-to-end coverage is Chromium only and covers the main day (sign-in, check-in with and without photo, extension, check-out, history). Firefox and WebKit are not installed; filters, cancel and reschedule, alerts screen and history export are not driven in a browser | Partly resolved; the rest needs your OK for further browser downloads and more specs |
 | RV-P9-03 | **Medium** | No ZAP baseline scan yet (a download of a scanner image) | Open; needs your OK |
 | RV-P9-04 | **Medium** | The container image was not rebuilt or rescanned after M0 (downloads packages and the scanner database) | Open; needs your OK |
 | RV-P9-05 | **Medium** | The manual checks (real push, camera, closed-browser behaviour, failure drills) and the UAT scripts have not been run; they need a person at a browser | Open; yours to run, steps are written |
 | RV-P9-06 | Low | The 20-user burst uses about half the 2 s budget in-process; network time and a longer day will add to it. ETag/304 (RV-M5 Low item) is the cheap fix if it tightens | Watch |
 | RV-P9-07 | Low | Performance numbers exclude the network; repeat on the real run with a browser | Open |
 | RV-P9-08 | Low | The intermittent test-worker crash (RV-M3-07) did not recur in about ten full or partial runs in this phase; still not understood | Watch |
+| RV-P9-09 | Low | The first browser run failed with "Something went wrong" on the dashboard because the development database had not been migrated past M3 (no `alert` table). Not a product defect; the e2e run now applies pending migrations first | Fixed |
 
 ## 7. G6 exit criteria (testing-strategy §5) against today
 
 | Criterion | Status |
 |---|---|
-| End-to-end suite, regression | **Not met**: API-level end to end and the full 824-test regression are green; browser end to end is not run (RV-P9-02) |
+| End-to-end suite, regression | **Partly met**: API-level end to end, the full 824-test regression and the Chromium browser specs are green; Firefox and WebKit are not run, and several flows are not driven in a browser (RV-P9-02) |
 | Security tests | **Partly met**: header, CSRF, input, lockout, audit, secrets and dependencies done; ZAP and image rescan open (RV-P9-03, 04) |
 | Performance targets | **Met in-process**; repeat with a browser (RV-P9-07) |
 | Failure and recovery drills | **Not met**: written as MV-30 to MV-34, not run |
@@ -98,4 +100,4 @@ No product defect was found by the new tests.
 | No open Critical or High defects | **Met today**: none open. The photo legal check (DEC-40) is a G7 condition, not a G6 one |
 | Numbers confirmed at G4 are met | Met for the measured ones (section 3) |
 
-**Verdict: not ready for G6.** The remaining work is mostly checks only a person or a download can do. What I can do next once you say so: install the Playwright browsers and write the browser end-to-end specs (check-in with a fake camera, dashboard, extension, check-out, axe per screen); run ZAP; rebuild and rescan the image. What only you can do: the manual checklist and, later, the UAT scripts.
+**Verdict: not ready for G6.** The remaining work is mostly checks only a person or a download can do. What I can do next once you say so: add Firefox and WebKit and more browser specs (filters, cancel and reschedule, alerts screen, export); run ZAP; rebuild and rescan the image. What only you can do: the manual checklist and, later, the UAT scripts.
